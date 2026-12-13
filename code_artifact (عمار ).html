@@ -1,0 +1,2534 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl" class="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>عمار قديح لحجز وشراء الكتب والمجلات | Ammar Qudaih Bookstore</title>
+  
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  
+  <!-- Google Fonts: Cairo & Tajawal for Arabic, Plus Jakarta Sans & Playfair Display for English -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800;900&family=Playfair+Display:wght@700;800&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  
+  <!-- Font Awesome Icons -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" />
+
+  <!-- html2pdf.js for Real PDF Invoice Export -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
+
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          colors: {
+            brand: {
+              50: '#fdf8f3',
+              100: '#faeee0',
+              200: '#f4d9bc',
+              300: '#ecc08f',
+              400: '#e29e5c',
+              500: '#d98236',
+              600: '#c86828',
+              700: '#a65022',
+              800: '#854022',
+              900: '#6c361e',
+            },
+            navy: {
+              800: '#16213e',
+              900: '#0f172a',
+              950: '#090d16',
+            }
+          },
+          fontFamily: {
+            arabic: ['Cairo', 'sans-serif'],
+            english: ['Plus Jakarta Sans', 'sans-serif'],
+            serifDisplay: ['Playfair Display', 'serif'],
+          }
+        }
+      }
+    }
+  </script>
+
+  <style>
+    :root {
+      --bg-primary: #faf8f5;
+      --bg-secondary: #ffffff;
+      --text-primary: #1e293b;
+      --text-secondary: #475569;
+      --accent-gold: #c86828;
+      --accent-navy: #0f172a;
+    }
+
+    html.dark {
+      --bg-primary: #0b1120;
+      --bg-secondary: #151f32;
+      --text-primary: #f8fafc;
+      --text-secondary: #cbd5e1;
+      --accent-gold: #e29e5c;
+      --accent-navy: #1e293b;
+    }
+
+    body {
+      background-color: var(--bg-primary);
+      color: var(--text-primary);
+      transition: background-color 0.3s ease, color 0.3s ease;
+      overflow-x: hidden;
+    }
+
+    html[dir="rtl"] body {
+      font-family: 'Cairo', sans-serif;
+    }
+
+    html[dir="ltr"] body {
+      font-family: 'Plus Jakarta Sans', sans-serif;
+    }
+
+    .page-section {
+      display: none;
+      animation: fadeSlideIn 0.35s ease forwards;
+    }
+
+    .page-section.active {
+      display: block;
+    }
+
+    @keyframes fadeSlideIn {
+      from {
+        opacity: 0;
+        transform: translateY(12px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    .book-card {
+      transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.28s ease;
+    }
+
+    .book-card:hover {
+      transform: translateY(-6px);
+    }
+
+    /* Custom Scrollbar */
+    ::-webkit-scrollbar {
+      width: 8px;
+      height: 8px;
+    }
+    ::-webkit-scrollbar-track {
+      background: transparent;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #c86828;
+      border-radius: 9999px;
+    }
+
+    /* Map Pin Pulse */
+    @keyframes pulsePin {
+      0%, 100% { transform: translate(-50%, -100%) scale(1); }
+      50% { transform: translate(-50%, -108%) scale(1.12); }
+    }
+    .map-pin-active {
+      animation: pulsePin 1.4s infinite ease-in-out;
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col antialiased selection:bg-brand-600 selection:text-white">
+
+  <!-- Toast Notification Container (Replaces alert()) -->
+  <div id="toast-container" class="fixed bottom-5 z-50 flex flex-col gap-2 max-w-sm w-full px-4 pointer-events-none ltr:right-4 rtl:left-4"></div>
+
+  <!-- ===================================================================== -->
+  <!-- PERSISTENT HEADER & WELCOME TOP BANNER (Across All Pages)             -->
+  <!-- ===================================================================== -->
+  <header class="sticky top-0 z-40 shadow-md transition-colors duration-300 bg-white/95 dark:bg-navy-900/95 backdrop-blur-md border-b border-amber-900/10 dark:border-slate-800">
+    <!-- Top Welcome Strip -->
+    <div class="bg-gradient-to-r from-navy-900 via-navy-800 to-brand-900 text-amber-50 text-xs py-2 px-4">
+      <div class="max-w-7xl mx-auto flex flex-wrap items-center justify-center sm:justify-between gap-2">
+        <div class="flex items-center gap-2">
+          <span class="inline-flex items-center px-2 py-0.5 rounded-full text-[11px] font-bold bg-brand-500 text-white">
+            <i class="fa-solid fa-sparkles mx-1"></i>
+            <span data-i18n="top_badge">عرض خاص</span>
+          </span>
+          <span data-i18n="welcome_strip" class="font-medium">مرحباً بكم في منصة عمار قديح لحجز وشراء الكتب والمجلات — اشتري 2 واحصل على 3 مجاناً!</span>
+        </div>
+        <div class="hidden sm:flex items-center gap-2 text-brand-200 font-semibold">
+          <i class="fa-solid fa-book-open-reader"></i>
+          <span>AQ Bookstore</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- Main Navbar -->
+    <div class="max-w-7xl mx-auto px-4 py-3">
+      <div class="flex items-center justify-between gap-3">
+        <!-- Brand Logo (Custom Interlocked A & Q Monogram SVG) & Title -->
+        <button onclick="navigateTo('home')" class="flex items-center gap-3 text-start group focus:outline-none">
+          <div class="w-12 h-12 rounded-2xl bg-gradient-to-br from-navy-900 to-brand-800 p-1.5 shadow-lg group-hover:scale-105 transition-transform flex items-center justify-center border border-brand-400/40 shrink-0">
+            <!-- Custom Professional Monogram SVG combining A and Q -->
+            <svg viewBox="0 0 100 100" class="w-full h-full" fill="none" xmlns="http://www.w3.org/2000/svg" aria-label="AQ Logo">
+              <defs>
+                <linearGradient id="aqGold" x1="0%" y1="0%" x2="100%" y2="100%">
+                  <stop offset="0%" stop-color="#f7d08a" />
+                  <stop offset="50%" stop-color="#e29e5c" />
+                  <stop offset="100%" stop-color="#c86828" />
+                </linearGradient>
+                <linearGradient id="aqLight" x1="0%" y1="100%" x2="100%" y2="0%">
+                  <stop offset="0%" stop-color="#ffffff" />
+                  <stop offset="100%" stop-color="#fae6c7" />
+                </linearGradient>
+              </defs>
+              <!-- Decorative Book Frame Ring -->
+              <circle cx="50" cy="50" r="44" stroke="url(#aqGold)" stroke-width="2.5" stroke-dasharray="6 3" opacity="0.55" />
+              <!-- Interlocked Q Outer Ring -->
+              <path d="M50 18C32.3269 18 18 32.3269 18 50C18 67.6731 32.3269 82 50 82C67.6731 82 82 67.6731 82 50C82 32.3269 67.6731 18 50 18ZM50 72C37.8497 72 28 62.1503 28 50C28 37.8497 37.8497 28 50 28C62.1503 28 72 37.8497 72 50C72 62.1503 62.1503 72 50 72Z" fill="url(#aqGold)" />
+              <!-- Interlocked A Pillars weaving through Q -->
+              <path d="M47 14L25 78H36.5L50 36L63.5 78H75L53 14H47Z" fill="url(#aqLight)" />
+              <!-- Crossbar of A styled like an open book page -->
+              <path d="M35 55C41 52 46 53 50 56C54 53 59 52 65 55V62C59 59 54 60 50 63C46 60 41 59 35 62V55Z" fill="url(#aqGold)" />
+              <!-- Q Tail sweeping elegantly under A -->
+              <path d="M58 67C65 73 74 82 85 84C81 77 73 69 66 63L58 67Z" fill="url(#aqLight)" />
+            </svg>
+          </div>
+          <div>
+            <h1 class="text-base sm:text-lg md:text-xl font-extrabold tracking-tight text-navy-900 dark:text-white leading-tight" data-i18n="site_name">
+              عمار قديح لحجز وشراء الكتب والمجلات
+            </h1>
+            <p class="text-[11px] sm:text-xs text-brand-700 dark:text-brand-400 font-semibold" data-i18n="site_tagline">
+              مكتبتك المتكاملة للثقافة، الروايات، والمعرفة
+            </p>
+          </div>
+        </button>
+
+        <!-- Utility Controls: Lang Toggle, Dark Mode, Cart Badge, Mobile Menu -->
+        <div class="flex items-center gap-2">
+          <!-- Language Switcher -->
+          <button onclick="toggleLanguage()" id="lang-btn" class="px-3 py-2 rounded-xl text-xs sm:text-sm font-bold border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 hover:bg-brand-50 dark:hover:bg-slate-700 text-navy-900 dark:text-white transition flex items-center gap-1.5" title="Switch Language">
+            <i class="fa-solid fa-globe text-brand-600 dark:text-brand-400"></i>
+            <span id="lang-label">English</span>
+          </button>
+
+          <!-- Theme Switcher (Day/Night) -->
+          <button onclick="toggleTheme()" id="theme-btn" class="w-10 h-10 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 hover:bg-brand-50 dark:hover:bg-slate-700 text-navy-900 dark:text-amber-300 transition flex items-center justify-center" title="Toggle Dark/Light Mode">
+            <i id="theme-icon" class="fa-solid fa-moon text-base"></i>
+          </button>
+
+          <!-- Quick Cart Button -->
+          <button onclick="navigateTo('cart')" class="relative px-3.5 py-2 rounded-xl bg-brand-600 hover:bg-brand-700 text-white font-bold text-sm shadow-md transition flex items-center gap-2">
+            <i class="fa-solid fa-cart-shopping"></i>
+            <span class="hidden md:inline" data-i18n="nav_cart">السلة</span>
+            <span id="header-cart-count" class="inline-flex items-center justify-center min-w-[22px] h-[22px] px-1.5 rounded-full bg-navy-900 text-amber-300 text-xs font-extrabold">0</span>
+          </button>
+
+          <!-- Mobile Navigation Toggle -->
+          <button onclick="toggleMobileMenu()" class="lg:hidden w-10 h-10 rounded-xl border border-slate-200 dark:border-slate-700 flex items-center justify-center text-navy-900 dark:text-white">
+            <i class="fa-solid fa-bars text-lg"></i>
+          </button>
+        </div>
+      </div>
+
+      <!-- Desktop Separated Pages Navigation Bar -->
+      <nav id="desktop-nav" class="hidden lg:flex items-center justify-between gap-1 mt-3 pt-2.5 border-t border-slate-100 dark:border-slate-800 text-sm font-bold">
+        <div class="flex flex-wrap items-center gap-1">
+          <button onclick="navigateTo('home')" data-nav="home" class="nav-link px-3 py-2 rounded-xl transition flex items-center gap-1.5">
+            <i class="fa-solid fa-house text-xs"></i> <span data-i18n="nav_home">الرئيسية</span>
+          </button>
+          <button onclick="navigateTo('products')" data-nav="products" class="nav-link px-3 py-2 rounded-xl transition flex items-center gap-1.5">
+            <i class="fa-solid fa-book-open text-xs"></i> <span data-i18n="nav_products">المنتجات والأقسام</span>
+          </button>
+          <button onclick="navigateTo('offers')" data-nav="offers" class="nav-link px-3 py-2 rounded-xl transition flex items-center gap-1.5">
+            <i class="fa-solid fa-gift text-xs text-rose-500"></i> <span data-i18n="nav_offers">العروض (2+3 مجاناً)</span>
+          </button>
+          <button onclick="navigateTo('cart')" data-nav="cart" class="nav-link px-3 py-2 rounded-xl transition flex items-center gap-1.5">
+            <i class="fa-solid fa-basket-shopping text-xs"></i> <span data-i18n="nav_cart_full">سلة الطلبات</span>
+          </button>
+          <button onclick="navigateTo('checkout')" data-nav="checkout" class="nav-link px-3 py-2 rounded-xl transition flex items-center gap-1.5">
+            <i class="fa-solid fa-credit-card text-xs"></i> <span data-i18n="nav_checkout">إتمام الطلب والدفع</span>
+          </button>
+          <button onclick="navigateTo('tracking')" data-nav="tracking" class="nav-link px-3 py-2 rounded-xl transition flex items-center gap-1.5">
+            <i class="fa-solid fa-truck-fast text-xs"></i> <span data-i18n="nav_tracking">تتبع الطلب</span>
+          </button>
+          <button onclick="navigateTo('invoices')" data-nav="invoices" class="nav-link px-3 py-2 rounded-xl transition flex items-center gap-1.5">
+            <i class="fa-solid fa-file-pdf text-xs"></i> <span data-i18n="nav_invoices">الفواتير و PDF</span>
+          </button>
+        </div>
+
+        <!-- Separated User & Admin Portal Links -->
+        <div class="flex items-center gap-1.5">
+          <button onclick="navigateTo('user')" data-nav="user" class="nav-link px-3 py-2 rounded-xl border border-emerald-500/30 text-emerald-700 dark:text-emerald-400 hover:bg-emerald-50 dark:hover:bg-emerald-950/50 transition flex items-center gap-1.5">
+            <i class="fa-solid fa-user-circle"></i> <span id="nav-user-label" data-i18n="nav_user">حساب المستخدم</span>
+          </button>
+          <button onclick="navigateTo('admin')" data-nav="admin" class="nav-link px-3 py-2 rounded-xl border border-brand-500/30 text-brand-700 dark:text-brand-400 hover:bg-brand-50 dark:hover:bg-brand-950/50 transition flex items-center gap-1.5">
+            <i class="fa-solid fa-shield-halved"></i> <span data-i18n="nav_admin">لوحة الإدارة</span>
+          </button>
+        </div>
+      </nav>
+
+      <!-- Mobile Dropdown Navigation -->
+      <nav id="mobile-nav" class="hidden lg:hidden mt-3 pt-3 border-t border-slate-200 dark:border-slate-800 grid grid-cols-2 sm:grid-cols-3 gap-2 text-sm font-bold">
+        <button onclick="navigateTo('home'); toggleMobileMenu()" data-nav="home" class="nav-link p-2.5 rounded-xl text-start flex items-center gap-2"><i class="fa-solid fa-house"></i><span data-i18n="nav_home">الرئيسية</span></button>
+        <button onclick="navigateTo('products'); toggleMobileMenu()" data-nav="products" class="nav-link p-2.5 rounded-xl text-start flex items-center gap-2"><i class="fa-solid fa-book-open"></i><span data-i18n="nav_products">المنتجات والأقسام</span></button>
+        <button onclick="navigateTo('offers'); toggleMobileMenu()" data-nav="offers" class="nav-link p-2.5 rounded-xl text-start flex items-center gap-2"><i class="fa-solid fa-gift text-rose-500"></i><span data-i18n="nav_offers">العروض</span></button>
+        <button onclick="navigateTo('cart'); toggleMobileMenu()" data-nav="cart" class="nav-link p-2.5 rounded-xl text-start flex items-center gap-2"><i class="fa-solid fa-basket-shopping"></i><span data-i18n="nav_cart_full">سلة الطلبات</span></button>
+        <button onclick="navigateTo('checkout'); toggleMobileMenu()" data-nav="checkout" class="nav-link p-2.5 rounded-xl text-start flex items-center gap-2"><i class="fa-solid fa-credit-card"></i><span data-i18n="nav_checkout">إتمام الطلب</span></button>
+        <button onclick="navigateTo('tracking'); toggleMobileMenu()" data-nav="tracking" class="nav-link p-2.5 rounded-xl text-start flex items-center gap-2"><i class="fa-solid fa-truck-fast"></i><span data-i18n="nav_tracking">تتبع الطلب</span></button>
+        <button onclick="navigateTo('invoices'); toggleMobileMenu()" data-nav="invoices" class="nav-link p-2.5 rounded-xl text-start flex items-center gap-2"><i class="fa-solid fa-file-pdf"></i><span data-i18n="nav_invoices">الفواتير PDF</span></button>
+        <button onclick="navigateTo('user'); toggleMobileMenu()" data-nav="user" class="nav-link p-2.5 rounded-xl text-start flex items-center gap-2 text-emerald-600 dark:text-emerald-400"><i class="fa-solid fa-user"></i><span data-i18n="nav_user">حساب المستخدم</span></button>
+        <button onclick="navigateTo('admin'); toggleMobileMenu()" data-nav="admin" class="nav-link p-2.5 rounded-xl text-start flex items-center gap-2 text-brand-600 dark:text-brand-400"><i class="fa-solid fa-shield-halved"></i><span data-i18n="nav_admin">لوحة الإدارة</span></button>
+      </nav>
+    </div>
+  </header>
+
+  <!-- ===================================================================== -->
+  <!-- MAIN CONTENT CONTAINER (9 COMPLETELY SEPARATED PAGES)                 -->
+  <!-- ===================================================================== -->
+  <main class="flex-1 max-w-7xl w-full mx-auto px-4 py-6 sm:py-8">
+
+    <!-- =================================================================== -->
+    <!-- PAGE 1: HOME PAGE (الصفحة الرئيسية)                                 -->
+    <!-- =================================================================== -->
+    <section id="page-home" class="page-section active space-y-12">
+      <!-- Hero Welcome Banner -->
+      <div class="relative overflow-hidden rounded-3xl bg-gradient-to-br from-navy-950 via-navy-900 to-brand-900 text-white p-6 sm:p-10 md:p-14 shadow-2xl border border-brand-500/20">
+        <!-- Decorative Background Pattern -->
+        <div class="absolute inset-0 opacity-10 pointer-events-none" style="background-image: radial-gradient(#f4d9bc 1px, transparent 1px); background-size: 24px 24px;"></div>
+        <div class="relative z-10 grid lg:grid-cols-12 gap-8 items-center">
+          <div class="lg:col-span-7 space-y-6">
+            <div class="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-brand-500/20 border border-brand-400/30 text-brand-300 text-xs sm:text-sm font-bold">
+              <i class="fa-solid fa-award"></i>
+              <span data-i18n="hero_pill">المنصة الأولى لحجز وشراء الكتب والمجلات العربية والعالمية</span>
+            </div>
+            
+            <h2 class="text-3xl sm:text-4xl md:text-5xl font-black leading-tight" data-i18n="hero_title">
+              عالمٌ من المعرفة بين يديك في متجر <span class="text-brand-400">عمار قديح</span>
+            </h2>
+            
+            <p class="text-slate-300 text-base sm:text-lg max-w-2xl leading-relaxed" data-i18n="hero_subtitle">
+              اكتشف أكثر من 50 إصداراً متنوعاً من الكتب الفكرية، الروايات العالمية، المجلات الثقافية، والقواميس المعتمدة مع خدمة توصيل سريعة وفواتير إلكترونية فورية.
+            </p>
+
+            <!-- Instant Search Bar for Books & Magazines -->
+            <div class="bg-white/10 backdrop-blur-md p-2 rounded-2xl border border-white/20 flex flex-col sm:flex-row gap-2 max-w-2xl">
+              <div class="relative flex-1">
+                <i class="fa-solid fa-magnifying-glass absolute top-1/2 -translate-y-1/2 ltr:left-4 rtl:right-4 text-slate-300"></i>
+                <input type="text" id="home-search-input" onkeyup="if(event.key==='Enter') executeHomeSearch()"
+                  data-i18n-placeholder="hero_search_placeholder"
+                  placeholder="ابحث عن كتاب، مجلة، رواية، أو قاموس..."
+                  class="w-full py-3.5 ltr:pl-11 ltr:pr-4 rtl:pr-11 rtl:pl-4 rounded-xl bg-white text-slate-900 placeholder-slate-400 font-semibold focus:outline-none focus:ring-2 focus:ring-brand-500" />
+              </div>
+              <button onclick="executeHomeSearch()" class="px-6 py-3.5 rounded-xl bg-brand-600 hover:bg-brand-500 text-white font-extrabold transition shadow-lg flex items-center justify-center gap-2 shrink-0">
+                <i class="fa-solid fa-search"></i>
+                <span data-i18n="btn_search">بحث الآن</span>
+              </button>
+            </div>
+
+            <!-- Two Large Prominent Action Buttons -->
+            <div class="flex flex-wrap items-center gap-4 pt-2">
+              <button onclick="navigateTo('products')" class="flex-1 sm:flex-none px-8 py-4 rounded-2xl bg-gradient-to-r from-brand-500 to-brand-600 hover:from-brand-600 hover:to-brand-700 text-white font-extrabold text-base sm:text-lg shadow-xl shadow-brand-900/40 transition transform hover:-translate-y-0.5 flex items-center justify-center gap-3">
+                <i class="fa-solid fa-books text-xl"></i>
+                <span data-i18n="cta_browse_books">تصفح الكتب والروايات</span>
+              </button>
+              <button onclick="navigateTo('tracking')" class="flex-1 sm:flex-none px-8 py-4 rounded-2xl bg-white/10 hover:bg-white/20 border-2 border-white/30 text-white font-extrabold text-base sm:text-lg backdrop-blur-sm transition transform hover:-translate-y-0.5 flex items-center justify-center gap-3">
+                <i class="fa-solid fa-location-dot text-xl text-brand-400"></i>
+                <span data-i18n="cta_track_order">تتبع طلبك الآن</span>
+              </button>
+            </div>
+          </div>
+
+          <!-- Hero Visual Showcase Card -->
+          <div class="lg:col-span-5 flex justify-center">
+            <div class="relative w-full max-w-sm bg-gradient-to-b from-white/15 to-white/5 backdrop-blur-md rounded-3xl p-6 border border-white/20 shadow-2xl space-y-5">
+              <div class="flex items-center justify-between">
+                <span class="px-3 py-1 rounded-full bg-rose-500 text-white text-xs font-extrabold animate-pulse" data-i18n="hero_hot_offer">عرض حصري</span>
+                <span class="text-amber-300 font-bold text-sm">AQ Bookstore 2026</span>
+              </div>
+              <div class="text-center py-4 space-y-2">
+                <div class="w-20 h-20 mx-auto rounded-2xl bg-brand-500/20 border border-brand-400/40 flex items-center justify-center text-4xl text-brand-300">
+                  <i class="fa-solid fa-book-sparkles"></i>
+                </div>
+                <h3 class="text-2xl font-black text-white" data-i18n="offer_banner_title">اشتري 2 واحصل على 3 مجاناً!</h3>
+                <p class="text-sm text-slate-300" data-i18n="offer_banner_desc">اختر أي 5 كتب أو مجلات وسنحتسب لك سعر 2 فقط تلقائياً في السلة.</p>
+              </div>
+              <button onclick="navigateTo('offers')" class="w-full py-3.5 rounded-xl bg-amber-400 hover:bg-amber-300 text-navy-950 font-black transition flex items-center justify-center gap-2">
+                <span data-i18n="cta_claim_offer">استفد من العرض الآن</span>
+                <i class="fa-solid fa-arrow-left rtl:rotate-0 ltr:rotate-180"></i>
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Features & Interactive Quick Actions -->
+      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
+        <div class="p-6 rounded-2xl bg-white dark:bg-navy-900 border border-slate-200/80 dark:border-slate-800 shadow-sm hover:shadow-md transition space-y-3">
+          <div class="w-12 h-12 rounded-xl bg-brand-100 dark:bg-brand-900/40 text-brand-600 dark:text-brand-400 flex items-center justify-center text-xl">
+            <i class="fa-solid fa-layer-group"></i>
+          </div>
+          <h3 class="font-extrabold text-lg" data-i18n="feat_1_title">5 أقسام و 50 إصداراً</h3>
+          <p class="text-sm text-slate-600 dark:text-slate-400" data-i18n="feat_1_desc">تشكيلة واسعة تشمل الكتب، المجلات، القواميس، الروايات، والكتب العلمية.</p>
+          <button onclick="navigateTo('products')" class="text-xs font-extrabold text-brand-600 dark:text-brand-400 hover:underline flex items-center gap-1">
+            <span data-i18n="feat_1_btn">استكشف الأقسام</span> <i class="fa-solid fa-chevron-left text-[10px] ltr:rotate-180"></i>
+          </button>
+        </div>
+
+        <div class="p-6 rounded-2xl bg-white dark:bg-navy-900 border border-slate-200/80 dark:border-slate-800 shadow-sm hover:shadow-md transition space-y-3">
+          <div class="w-12 h-12 rounded-xl bg-rose-100 dark:bg-rose-900/40 text-rose-600 dark:text-rose-400 flex items-center justify-center text-xl">
+            <i class="fa-solid fa-tags"></i>
+          </div>
+          <h3 class="font-extrabold text-lg" data-i18n="feat_2_title">عرض 2 + 3 مجاناً</h3>
+          <p class="text-sm text-slate-600 dark:text-slate-400" data-i18n="feat_2_desc">وفّر حتى 60% مع باقة القراء المميزين عند شراء كتابين والحصول على 3 مجاناً.</p>
+          <button onclick="navigateTo('offers')" class="text-xs font-extrabold text-rose-600 dark:text-rose-400 hover:underline flex items-center gap-1">
+            <span data-i18n="feat_2_btn">اذهب للعروض</span> <i class="fa-solid fa-chevron-left text-[10px] ltr:rotate-180"></i>
+          </button>
+        </div>
+
+        <div class="p-6 rounded-2xl bg-white dark:bg-navy-900 border border-slate-200/80 dark:border-slate-800 shadow-sm hover:shadow-md transition space-y-3">
+          <div class="w-12 h-12 rounded-xl bg-emerald-100 dark:bg-emerald-900/40 text-emerald-600 dark:text-emerald-400 flex items-center justify-center text-xl">
+            <i class="fa-solid fa-map-location-dot"></i>
+          </div>
+          <h3 class="font-extrabold text-lg" data-i18n="feat_3_title">توصيل دقيق بالخريطة</h3>
+          <p class="text-sm text-slate-600 dark:text-slate-400" data-i18n="feat_3_desc">حدد موقعك بدقة على الخريطة التفاعلية وتابع حالة طلبك خطوة بخطوة.</p>
+          <button onclick="navigateTo('tracking')" class="text-xs font-extrabold text-emerald-600 dark:text-emerald-400 hover:underline flex items-center gap-1">
+            <span data-i18n="feat_3_btn">تتبع شحنتك</span> <i class="fa-solid fa-chevron-left text-[10px] ltr:rotate-180"></i>
+          </button>
+        </div>
+
+        <div class="p-6 rounded-2xl bg-white dark:bg-navy-900 border border-slate-200/80 dark:border-slate-800 shadow-sm hover:shadow-md transition space-y-3">
+          <div class="w-12 h-12 rounded-xl bg-indigo-100 dark:bg-indigo-900/40 text-indigo-600 dark:text-indigo-400 flex items-center justify-center text-xl">
+            <i class="fa-solid fa-file-invoice-dollar"></i>
+          </div>
+          <h3 class="font-extrabold text-lg" data-i18n="feat_4_title">دفع إلكتروني وفواتير PDF</h3>
+          <p class="text-sm text-slate-600 dark:text-slate-400" data-i18n="feat_4_desc">ادفع إلكترونياً بأمان وقم بتصدير فاتورتك الضريبية الرسمية بصيغة PDF فوراً.</p>
+          <button onclick="navigateTo('invoices')" class="text-xs font-extrabold text-indigo-600 dark:text-indigo-400 hover:underline flex items-center gap-1">
+            <span data-i18n="feat_4_btn">عرض الفواتير</span> <i class="fa-solid fa-chevron-left text-[10px] ltr:rotate-180"></i>
+          </button>
+        </div>
+      </div>
+
+      <!-- Popular Books, Magazines & Novels Section -->
+      <div class="space-y-6">
+        <div class="flex flex-wrap items-center justify-between gap-4">
+          <div>
+            <h2 class="text-2xl sm:text-3xl font-black text-navy-900 dark:text-white" data-i18n="popular_title">
+              أشهر الكتب والمجلات والروايات
+            </h2>
+            <p class="text-sm text-slate-600 dark:text-slate-400" data-i18n="popular_subtitle">
+              الأكثر طلباً وحجزاً هذا الأسبوع من قبل قراء متجر عمار قديح
+            </p>
+          </div>
+          <button onclick="navigateTo('products')" class="px-5 py-2.5 rounded-xl bg-navy-900 dark:bg-brand-600 text-white font-bold text-sm hover:opacity-90 transition flex items-center gap-2">
+            <span data-i18n="view_all_50">عرض جميع المنتجات (50)</span>
+            <i class="fa-solid fa-arrow-left text-xs ltr:rotate-180"></i>
+          </button>
+        </div>
+
+        <div id="home-popular-grid" class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-6">
+          <!-- Populated dynamically by JS -->
+        </div>
+      </div>
+    </section>
+
+    <!-- =================================================================== -->
+    <!-- PAGE 2: PRODUCTS & 5 CATEGORIES PAGE (صفحة المنتجات والأقسام)        -->
+    <!-- =================================================================== -->
+    <section id="page-products" class="page-section space-y-8">
+      <div class="bg-white dark:bg-navy-900 rounded-3xl p-6 sm:p-8 border border-slate-200 dark:border-slate-800 shadow-sm space-y-6">
+        <div class="flex flex-col md:flex-row md:items-center justify-between gap-4">
+          <div>
+            <span class="text-xs font-extrabold uppercase tracking-wider text-brand-600 dark:text-brand-400" data-i18n="catalog_badge">المكتبة الشاملة</span>
+            <h2 class="text-2xl sm:text-3xl font-black mt-1" data-i18n="catalog_title">الأقسام والمنتجات (5 أقسام × 10 منتجات)</h2>
+          </div>
+
+          <!-- Search Filter inside Products Page -->
+          <div class="relative w-full md:w-80">
+            <i class="fa-solid fa-search absolute top-1/2 -translate-y-1/2 ltr:left-3.5 rtl:right-3.5 text-slate-400"></i>
+            <input type="text" id="products-filter-input" oninput="renderProductsGrid()"
+              data-i18n-placeholder="filter_placeholder"
+              placeholder="تصفية بالاسم أو الوصف..."
+              class="w-full py-2.5 ltr:pl-10 ltr:pr-4 rtl:pr-10 rtl:pl-4 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-sm focus:outline-none focus:ring-2 focus:ring-brand-500" />
+          </div>
+        </div>
+
+        <!-- 5 Category Tabs -->
+        <div id="category-tabs" class="flex flex-wrap gap-2 pt-2 border-t border-slate-100 dark:border-slate-800">
+          <!-- Populated dynamically -->
+        </div>
+      </div>
+
+      <!-- Category Header Info -->
+      <div class="flex items-center justify-between">
+        <h3 id="active-category-heading" class="text-xl font-extrabold text-navy-900 dark:text-white"></h3>
+        <span id="active-category-count" class="px-3 py-1 rounded-full bg-brand-100 dark:bg-brand-900/40 text-brand-700 dark:text-brand-300 text-xs font-bold"></span>
+      </div>
+
+      <!-- 10 Products Grid per Category -->
+      <div id="products-grid" class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5 gap-6">
+        <!-- Populated dynamically -->
+      </div>
+    </section>
+
+    <!-- =================================================================== -->
+    <!-- PAGE 3: SPECIAL OFFERS PAGE (صفحة العروض: اشتري 2 واحصل على 3 مجاناً) -->
+    <!-- =================================================================== -->
+    <section id="page-offers" class="page-section space-y-8">
+      <div class="rounded-3xl bg-gradient-to-r from-rose-700 via-brand-700 to-amber-600 text-white p-8 sm:p-12 shadow-xl relative overflow-hidden">
+        <div class="relative z-10 max-w-3xl space-y-4">
+          <span class="inline-block px-4 py-1 rounded-full bg-white/20 text-white text-xs font-black tracking-wide" data-i18n="offer_page_badge">
+            المهرجان السنوي للقراءة
+          </span>
+          <h2 class="text-3xl sm:text-5xl font-black" data-i18n="offer_page_title">
+            اشتري 2 واحصل على 3 مجاناً!
+          </h2>
+          <p class="text-base sm:text-lg text-amber-100 leading-relaxed" data-i18n="offer_page_desc">
+            أضف أي 5 منتجات من القائمة أدناه (أو من أي قسم في المتجر) إلى سلة الطلبات، وسيقوم النظام تلقائياً بخصم قيمة أرخص 3 منتجات لتدفع ثمن 2 فقط!
+          </p>
+          <div class="flex flex-wrap items-center gap-4 pt-2">
+            <div class="px-4 py-2 rounded-xl bg-black/25 backdrop-blur-sm text-sm font-bold">
+              <i class="fa-solid fa-cart-plus mx-1"></i>
+              <span data-i18n="offer_cart_status">القطع في سلتك حالياً:</span>
+              <span id="offer-current-items" class="text-amber-300 font-black text-base mx-1">0</span>
+            </div>
+            <button onclick="navigateTo('cart')" class="px-6 py-2.5 rounded-xl bg-white text-rose-700 font-extrabold text-sm hover:bg-amber-50 transition shadow-md">
+              <span data-i18n="offer_go_cart">مراجعة الخصم في السلة</span>
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Eligible Offer Products Showcase -->
+      <div class="space-y-4">
+        <h3 class="text-2xl font-black" data-i18n="offer_select_heading">اختر باقتك المفضلة (5 كتب بسعر 2)</h3>
+        <div id="offers-products-grid" class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-6">
+          <!-- Populated dynamically -->
+        </div>
+      </div>
+    </section>
+
+    <!-- =================================================================== -->
+    <!-- PAGE 4: SHOPPING CART PAGE (صفحة سلة الطلبات)                       -->
+    <!-- =================================================================== -->
+    <section id="page-cart" class="page-section space-y-6">
+      <div class="flex flex-wrap items-center justify-between gap-4">
+        <div>
+          <h2 class="text-2xl sm:text-3xl font-black" data-i18n="cart_page_title">سلة الطلبات والحجوزات</h2>
+          <p class="text-sm text-slate-600 dark:text-slate-400" data-i18n="cart_page_subtitle">يمكنك تعديل الكميات، إضافة ملاحظات خاصة لكل كتاب، أو حذف المنتجات</p>
+        </div>
+        <button onclick="navigateTo('products')" class="px-4 py-2 rounded-xl border border-slate-300 dark:border-slate-700 text-sm font-bold hover:bg-slate-100 dark:hover:bg-slate-800 transition">
+          <i class="fa-solid fa-plus mx-1"></i> <span data-i18n="cart_add_more">إضافة المزيد من الكتب</span>
+        </button>
+      </div>
+
+      <div class="grid lg:grid-cols-12 gap-8 items-start">
+        <!-- Cart Items List -->
+        <div id="cart-items-container" class="lg:col-span-8 space-y-4">
+          <!-- Populated dynamically -->
+        </div>
+
+        <!-- Cart Summary & Offer Calculation -->
+        <div class="lg:col-span-4 bg-white dark:bg-navy-900 rounded-3xl p-6 border border-slate-200 dark:border-slate-800 shadow-lg space-y-5 sticky top-28">
+          <h3 class="text-xl font-black border-b border-slate-100 dark:border-slate-800 pb-3" data-i18n="cart_summary_title">ملخص الفاتورة</h3>
+          
+          <div class="space-y-3 text-sm">
+            <div class="flex justify-between">
+              <span class="text-slate-600 dark:text-slate-400" data-i18n="cart_total_pieces">إجمالي القطع:</span>
+              <span id="summary-count" class="font-bold">0</span>
+            </div>
+            <div class="flex justify-between">
+              <span class="text-slate-600 dark:text-slate-400" data-i18n="cart_subtotal">المجموع الفرعي:</span>
+              <span id="summary-subtotal" class="font-bold">$0.00</span>
+            </div>
+            <div class="flex justify-between text-emerald-600 dark:text-emerald-400 font-bold">
+              <span data-i18n="cart_offer_discount">خصم عرض (اشتري 2 واحصل على 3 مجاناً):</span>
+              <span id="summary-discount">-$0.00</span>
+            </div>
+            <div id="offer-hint-box" class="p-3 rounded-xl bg-amber-50 dark:bg-amber-950/40 border border-amber-200 dark:border-amber-800/50 text-xs text-amber-800 dark:text-amber-300 font-semibold">
+              <!-- Dynamic offer guidance -->
+            </div>
+          </div>
+
+          <div class="pt-4 border-t border-slate-200 dark:border-slate-800 flex justify-between items-center">
+            <span class="text-base font-extrabold" data-i18n="cart_grand_total">الإجمالي النهائي:</span>
+            <span id="summary-total" class="text-2xl font-black text-brand-600 dark:text-brand-400">$0.00</span>
+          </div>
+
+          <button onclick="proceedToCheckout()" class="w-full py-4 rounded-2xl bg-brand-600 hover:bg-brand-700 text-white font-black text-base shadow-lg transition flex items-center justify-center gap-2">
+            <span data-i18n="cart_checkout_btn">متابعة لإتمام الطلب والدفع</span>
+            <i class="fa-solid fa-arrow-left ltr:rotate-180"></i>
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- =================================================================== -->
+    <!-- PAGE 5: CHECKOUT, ELECTRONIC PAYMENT & MAP PIN (إتمام الطلب والدفع)  -->
+    <!-- =================================================================== -->
+    <section id="page-checkout" class="page-section space-y-6">
+      <div>
+        <h2 class="text-2xl sm:text-3xl font-black" data-i18n="checkout_title">إتمام الطلب ونظام الدفع الإلكتروني</h2>
+        <p class="text-sm text-slate-600 dark:text-slate-400" data-i18n="checkout_subtitle">أدخل بيانات التوصيل، حدد موقعك على الخريطة، واختر وسيلة الدفع المناسبة</p>
+      </div>
+
+      <form id="checkout-form" onsubmit="submitOrder(event)" class="grid lg:grid-cols-12 gap-8">
+        <!-- Customer Details & Interactive Map Pin -->
+        <div class="lg:col-span-7 bg-white dark:bg-navy-900 rounded-3xl p-6 sm:p-8 border border-slate-200 dark:border-slate-800 shadow-sm space-y-6">
+          <h3 class="text-lg font-extrabold flex items-center gap-2 text-brand-600 dark:text-brand-400">
+            <i class="fa-solid fa-address-card"></i>
+            <span data-i18n="checkout_customer_info">بيانات المستلم وعنوان التوصيل</span>
+          </h3>
+
+          <div class="grid sm:grid-cols-2 gap-4">
+            <div>
+              <label class="block text-sm font-bold mb-1.5" data-i18n="label_fullname">الاسم الكامل *</label>
+              <input type="text" id="chk-name" required class="w-full px-4 py-3 rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 focus:ring-2 focus:ring-brand-500 outline-none" placeholder="مثال: أحمد محمد قديح" />
+            </div>
+            <div>
+              <label class="block text-sm font-bold mb-1.5" data-i18n="label_phone">رقم الهاتف / واتساب *</label>
+              <input type="tel" id="chk-phone" required class="w-full px-4 py-3 rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 focus:ring-2 focus:ring-brand-500 outline-none" placeholder="059XXXXXXX" />
+            </div>
+          </div>
+
+          <div>
+            <label class="block text-sm font-bold mb-1.5" data-i18n="label_address">العنوان التفصيلي (المدينة - الحي - الشارع) *</label>
+            <input type="text" id="chk-address" required class="w-full px-4 py-3 rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 focus:ring-2 focus:ring-brand-500 outline-none" placeholder="غزة - خانيونس - شارع جمال عبد الناصر" />
+          </div>
+
+          <!-- Interactive Map Pin Picker (علامة على الخريطة) -->
+          <div class="space-y-2">
+            <div class="flex items-center justify-between">
+              <label class="text-sm font-bold flex items-center gap-1.5">
+                <i class="fa-solid fa-map-pin text-rose-500"></i>
+                <span data-i18n="label_map_pin">حدد نقطة التوصيل على الخريطة (انقر لوضع العلامة) *</span>
+              </label>
+              <span id="map-coords-display" class="text-xs font-mono px-2.5 py-1 rounded-lg bg-slate-100 dark:bg-slate-800 text-brand-600 dark:text-brand-400">31.3462° N, 34.3063° E</span>
+            </div>
+
+            <div id="interactive-map" onclick="placeMapPin(event)" class="relative w-full h-64 rounded-2xl overflow-hidden border-2 border-slate-300 dark:border-slate-700 cursor-crosshair select-none shadow-inner bg-[#e6eef4] dark:bg-[#162436]">
+              <!-- Stylized Vector City Map Grid -->
+              <svg viewBox="0 0 600 300" class="w-full h-full object-cover pointer-events-none">
+                <!-- Sea / Coastline -->
+                <path d="M0 0 L130 0 L95 300 L0 300 Z" fill="#93c5fd" opacity="0.45" />
+                <!-- Parks / Green Zones -->
+                <rect x="240" y="40" width="90" height="60" rx="12" fill="#86efac" opacity="0.4" />
+                <rect x="420" y="170" width="110" height="75" rx="14" fill="#86efac" opacity="0.4" />
+                <!-- Main Roads -->
+                <path d="M110 50 L580 70 M100 150 L580 140 M95 240 L580 250" stroke="#ffffff" stroke-width="8" opacity="0.85" />
+                <path d="M200 10 L185 290 M360 10 L375 290 M490 10 L480 290" stroke="#ffffff" stroke-width="7" opacity="0.85" />
+                <!-- Secondary Streets -->
+                <path d="M120 100 L560 100 M120 195 L560 195 M280 20 L280 280" stroke="#cbd5e1" stroke-width="3" stroke-dasharray="6 4" />
+                <!-- District Labels -->
+                <text x="275" y="135" fill="#475569" font-size="13" font-weight="bold" text-anchor="middle">وسط المدينة / City Center</text>
+                <text x="450" y="60" fill="#475569" font-size="11" font-weight="bold" text-anchor="middle">الحي الشرقي / East District</text>
+                <text x="210" y="230" fill="#475569" font-size="11" font-weight="bold" text-anchor="middle">الحي الغربي / West Zone</text>
+              </svg>
+
+              <!-- Draggable / Clickable Pin Marker -->
+              <div id="map-pin-marker" style="left: 52%; top: 48%;" class="absolute map-pin-active pointer-events-none flex flex-col items-center">
+                <div class="px-2.5 py-0.5 rounded-full bg-navy-900 text-white text-[10px] font-bold shadow mb-1 whitespace-nowrap" data-i18n="pin_tooltip">موقع التوصيل</div>
+                <i class="fa-solid fa-location-dot text-4xl text-rose-600 drop-shadow-lg"></i>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Electronic Payment System & Order Confirmation -->
+        <div class="lg:col-span-5 bg-white dark:bg-navy-900 rounded-3xl p-6 sm:p-8 border border-slate-200 dark:border-slate-800 shadow-sm space-y-6">
+          <h3 class="text-lg font-extrabold flex items-center gap-2 text-brand-600 dark:text-brand-400">
+            <i class="fa-solid fa-shield-check"></i>
+            <span data-i18n="checkout_payment_title">بوابة الدفع الإلكتروني الآمنة</span>
+          </h3>
+
+          <div class="space-y-3">
+            <label class="flex items-center gap-3 p-3.5 rounded-2xl border-2 border-brand-500 bg-brand-50/50 dark:bg-brand-950/30 cursor-pointer">
+              <input type="radio" name="payment_method" value="Visa / Mastercard" checked onchange="togglePaymentFields(this.value)" class="accent-brand-600 w-4 h-4" />
+              <div class="flex-1">
+                <div class="font-extrabold text-sm" data-i18n="pay_card">بطاقة ائتمان (Visa / Mastercard)</div>
+                <div class="text-xs text-slate-500" data-i18n="pay_card_desc">دفع إلكتروني فوري مشفر</div>
+              </div>
+              <div class="flex gap-1.5 text-xl text-navy-800 dark:text-slate-200">
+                <i class="fa-brands fa-cc-visa"></i>
+                <i class="fa-brands fa-cc-mastercard"></i>
+              </div>
+            </label>
+
+            <label class="flex items-center gap-3 p-3.5 rounded-2xl border border-slate-200 dark:border-slate-700 hover:border-brand-400 cursor-pointer">
+              <input type="radio" name="payment_method" value="PalPay / Jawwal Pay" onchange="togglePaymentFields(this.value)" class="accent-brand-600 w-4 h-4" />
+              <div class="flex-1">
+                <div class="font-extrabold text-sm" data-i18n="pay_wallet">محفظة إلكترونية (PalPay / Jawwal Pay)</div>
+                <div class="text-xs text-slate-500" data-i18n="pay_wallet_desc">تحويل مباشر عبر رقم المحفظة</div>
+              </div>
+              <i class="fa-solid fa-mobile-screen-button text-xl text-emerald-600"></i>
+            </label>
+
+            <label class="flex items-center gap-3 p-3.5 rounded-2xl border border-slate-200 dark:border-slate-700 hover:border-brand-400 cursor-pointer">
+              <input type="radio" name="payment_method" value="Cash on Delivery" onchange="togglePaymentFields(this.value)" class="accent-brand-600 w-4 h-4" />
+              <div class="flex-1">
+                <div class="font-extrabold text-sm" data-i18n="pay_cod">الدفع نقداً عند الاستلام</div>
+                <div class="text-xs text-slate-500" data-i18n="pay_cod_desc">ادفع لمندوب التوصيل عند استلام الكتب</div>
+              </div>
+              <i class="fa-solid fa-hand-holding-dollar text-xl text-amber-600"></i>
+            </label>
+          </div>
+
+          <!-- Dynamic Electronic Card Inputs -->
+          <div id="card-details-box" class="p-4 rounded-2xl bg-slate-50 dark:bg-slate-800/70 border border-slate-200 dark:border-slate-700 space-y-3">
+            <div>
+              <label class="block text-xs font-bold mb-1" data-i18n="card_number">رقم البطاقة الإلكترونية</label>
+              <input type="text" id="card-num" maxlength="19" placeholder="4532 •••• •••• 8891" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 dark:border-slate-600 bg-white dark:bg-slate-900 font-mono text-sm" />
+            </div>
+            <div class="grid grid-cols-2 gap-3">
+              <div>
+                <label class="block text-xs font-bold mb-1" data-i18n="card_expiry">تاريخ الانتهاء</label>
+                <input type="text" placeholder="09/29" maxlength="5" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 dark:border-slate-600 bg-white dark:bg-slate-900 font-mono text-sm" />
+              </div>
+              <div>
+                <label class="block text-xs font-bold mb-1">CVV</label>
+                <input type="password" placeholder="•••" maxlength="3" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 dark:border-slate-600 bg-white dark:bg-slate-900 font-mono text-sm" />
+              </div>
+            </div>
+          </div>
+
+          <!-- Checkout Final Amount -->
+          <div class="p-4 rounded-2xl bg-navy-900 text-white flex items-center justify-between">
+            <span class="text-sm font-bold" data-i18n="checkout_payable">المبلغ المطلوب سداده:</span>
+            <span id="checkout-total-amount" class="text-2xl font-black text-amber-400">$0.00</span>
+          </div>
+
+          <button type="submit" class="w-full py-4 rounded-2xl bg-emerald-600 hover:bg-emerald-700 text-white font-black text-base shadow-lg transition flex items-center justify-center gap-2">
+            <i class="fa-solid fa-lock"></i>
+            <span data-i18n="checkout_confirm_btn">تأكيد الدفع وإصدار الفاتورة</span>
+          </button>
+        </div>
+      </form>
+    </section>
+
+    <!-- =================================================================== -->
+    <!-- PAGE 6: ORDER TRACKING PAGE (صفحة تتبع الطلب)                        -->
+    <!-- =================================================================== -->
+    <section id="page-tracking" class="page-section space-y-8">
+      <div class="max-w-3xl mx-auto bg-white dark:bg-navy-900 rounded-3xl p-6 sm:p-10 border border-slate-200 dark:border-slate-800 shadow-lg space-y-6">
+        <div class="text-center space-y-2">
+          <div class="w-16 h-16 mx-auto rounded-2xl bg-brand-100 dark:bg-brand-900/40 text-brand-600 dark:text-brand-400 flex items-center justify-center text-3xl">
+            <i class="fa-solid fa-truck-fast"></i>
+          </div>
+          <h2 class="text-2xl sm:text-3xl font-black" data-i18n="tracking_title">تتبع حالة طلبك</h2>
+          <p class="text-sm text-slate-600 dark:text-slate-400" data-i18n="tracking_subtitle">أدخل رقم الطلب الخاص بك لمعرفة مرحلته الحالية (في التحضير، في الطريق، وصل)</p>
+        </div>
+
+        <div class="flex flex-col sm:flex-row gap-3">
+          <input type="text" id="tracking-input" placeholder="AQ-2026-1001" class="flex-1 px-4 py-3.5 rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 font-mono font-bold text-center sm:text-start focus:ring-2 focus:ring-brand-500 outline-none" />
+          <button onclick="searchOrderTracking()" class="px-8 py-3.5 rounded-xl bg-brand-600 hover:bg-brand-700 text-white font-extrabold transition">
+            <i class="fa-solid fa-magnifying-glass mx-1"></i> <span data-i18n="tracking_btn">تتبع الآن</span>
+          </button>
+        </div>
+
+        <!-- Quick Sample Order Pills -->
+        <div class="flex flex-wrap items-center justify-center gap-2 text-xs">
+          <span class="text-slate-500" data-i18n="tracking_samples">أرقام طلبات تجريبية:</span>
+          <div id="tracking-sample-pills" class="flex flex-wrap gap-2"></div>
+        </div>
+
+        <!-- Tracking Visual Result -->
+        <div id="tracking-result-box" class="pt-4 border-t border-slate-100 dark:border-slate-800">
+          <!-- Populated dynamically -->
+        </div>
+      </div>
+    </section>
+
+    <!-- =================================================================== -->
+    <!-- PAGE 7: INVOICES & PDF EXPORT PAGE (صفحة الفواتير وتصدير PDF)        -->
+    <!-- =================================================================== -->
+    <section id="page-invoices" class="page-section space-y-8">
+      <div class="flex flex-wrap items-center justify-between gap-4">
+        <div>
+          <h2 class="text-2xl sm:text-3xl font-black" data-i18n="invoices_title">نظام الفواتير الإلكترونية وتصدير PDF</h2>
+          <p class="text-sm text-slate-600 dark:text-slate-400" data-i18n="invoices_subtitle">استعرض جميع فواتير الشراء الخاصة بك وقم بتحميلها كملف PDF رسمي مختوم</p>
+        </div>
+      </div>
+
+      <div class="grid lg:grid-cols-12 gap-8 items-start">
+        <!-- Invoices List -->
+        <div class="lg:col-span-4 space-y-3" id="invoices-list-sidebar">
+          <!-- Populated dynamically -->
+        </div>
+
+        <!-- Printable / Exportable PDF Invoice Preview -->
+        <div class="lg:col-span-8 space-y-4">
+          <div class="flex justify-end">
+            <button onclick="exportInvoiceToPDF()" class="px-6 py-3 rounded-xl bg-rose-600 hover:bg-rose-700 text-white font-extrabold shadow-lg transition flex items-center gap-2">
+              <i class="fa-solid fa-file-pdf text-lg"></i>
+              <span data-i18n="export_pdf_btn">تصدير الفاتورة بصيغة PDF</span>
+            </button>
+          </div>
+
+          <!-- Actual PDF Capture Target -->
+          <div id="invoice-pdf-document" class="bg-white text-slate-900 rounded-2xl p-6 sm:p-10 border border-slate-300 shadow-xl space-y-6">
+            <!-- Populated dynamically with selected invoice -->
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- =================================================================== -->
+    <!-- PAGE 8: USER ACCOUNT PORTAL (صفحة المستخدم المستقلة: تسجيل ودخول)    -->
+    <!-- =================================================================== -->
+    <section id="page-user" class="page-section space-y-8">
+      <div id="user-auth-view" class="max-w-4xl mx-auto grid md:grid-cols-2 gap-8">
+        <!-- New Visitor / Buyer Registration -->
+        <div class="bg-white dark:bg-navy-900 rounded-3xl p-6 sm:p-8 border border-slate-200 dark:border-slate-800 shadow-md space-y-5">
+          <div class="flex items-center gap-3">
+            <div class="w-11 h-11 rounded-xl bg-emerald-100 dark:bg-emerald-900/40 text-emerald-600 flex items-center justify-center text-xl">
+              <i class="fa-solid fa-user-plus"></i>
+            </div>
+            <div>
+              <h3 class="text-xl font-black" data-i18n="user_reg_title">تسجيل حساب زائر / مشتري جديد</h3>
+              <p class="text-xs text-slate-500" data-i18n="user_reg_sub">أنشئ حسابك الشخصي لحفظ طلباتك وفواتيرك</p>
+            </div>
+          </div>
+
+          <form onsubmit="registerUserAccount(event)" class="space-y-4">
+            <div>
+              <label class="block text-xs font-bold mb-1" data-i18n="label_fullname">الاسم الكامل *</label>
+              <input type="text" id="reg-name" required class="w-full px-4 py-2.5 rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800" />
+            </div>
+            <div>
+              <label class="block text-xs font-bold mb-1" data-i18n="label_email">البريد الإلكتروني *</label>
+              <input type="email" id="reg-email" required class="w-full px-4 py-2.5 rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800" />
+            </div>
+            <div>
+              <label class="block text-xs font-bold mb-1" data-i18n="label_phone">رقم الجوال *</label>
+              <input type="tel" id="reg-phone" required class="w-full px-4 py-2.5 rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800" />
+            </div>
+            <div>
+              <label class="block text-xs font-bold mb-1" data-i18n="label_password">كلمة المرور *</label>
+              <input type="password" id="reg-pass" required class="w-full px-4 py-2.5 rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800" />
+            </div>
+            <button type="submit" class="w-full py-3 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-extrabold transition">
+              <span data-i18n="user_reg_btn">إنشاء الحساب الآن</span>
+            </button>
+          </form>
+        </div>
+
+        <!-- Existing User Login -->
+        <div class="bg-white dark:bg-navy-900 rounded-3xl p-6 sm:p-8 border border-slate-200 dark:border-slate-800 shadow-md space-y-5 flex flex-col justify-between">
+          <div class="space-y-5">
+            <div class="flex items-center gap-3">
+              <div class="w-11 h-11 rounded-xl bg-brand-100 dark:bg-brand-900/40 text-brand-600 flex items-center justify-center text-xl">
+                <i class="fa-solid fa-right-to-bracket"></i>
+              </div>
+              <div>
+                <h3 class="text-xl font-black" data-i18n="user_login_title">تسجيل دخول المستخدم</h3>
+                <p class="text-xs text-slate-500" data-i18n="user_login_sub">ادخل إلى حسابك المسجل مسبقاً</p>
+              </div>
+            </div>
+
+            <form onsubmit="loginUserAccount(event)" class="space-y-4">
+              <div>
+                <label class="block text-xs font-bold mb-1" data-i18n="label_email">البريد الإلكتروني</label>
+                <input type="email" id="login-user-email" required class="w-full px-4 py-2.5 rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800" />
+              </div>
+              <div>
+                <label class="block text-xs font-bold mb-1" data-i18n="label_password">كلمة المرور</label>
+                <input type="password" id="login-user-pass" required class="w-full px-4 py-2.5 rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800" />
+              </div>
+              <button type="submit" class="w-full py-3 rounded-xl bg-navy-900 dark:bg-brand-600 hover:opacity-90 text-white font-extrabold transition">
+                <span data-i18n="user_login_btn">تسجيل الدخول</span>
+              </button>
+            </form>
+          </div>
+
+          <div class="p-4 rounded-2xl bg-slate-50 dark:bg-slate-800 text-xs text-slate-600 dark:text-slate-400">
+            <i class="fa-solid fa-circle-info text-brand-500 mx-1"></i>
+            <span data-i18n="user_note">هذه الصفحة مخصصة للزوار والمشترين لإدارة حساباتهم الشخصية. إدارة الموقع بالكامل محمية في صفحة الإدارة المنفصلة.</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Logged-in User Profile Dashboard -->
+      <div id="user-profile-view" class="hidden max-w-4xl mx-auto bg-white dark:bg-navy-900 rounded-3xl p-6 sm:p-8 border border-slate-200 dark:border-slate-800 shadow-lg space-y-6">
+        <div class="flex flex-wrap items-center justify-between gap-4 border-b border-slate-100 dark:border-slate-800 pb-5">
+          <div class="flex items-center gap-4">
+            <div class="w-16 h-16 rounded-2xl bg-emerald-600 text-white flex items-center justify-center text-2xl font-black" id="user-avatar-initial">U</div>
+            <div>
+              <span class="px-2.5 py-0.5 rounded-full bg-emerald-100 dark:bg-emerald-900/40 text-emerald-700 dark:text-emerald-300 text-xs font-bold" data-i18n="user_role_badge">عضو / مشتري مسجل</span>
+              <h3 class="text-2xl font-black mt-1" id="profile-user-name"></h3>
+              <p class="text-sm text-slate-500" id="profile-user-meta"></p>
+            </div>
+          </div>
+          <button onclick="logoutUserAccount()" class="px-5 py-2.5 rounded-xl bg-rose-600 hover:bg-rose-700 text-white font-bold text-sm transition">
+            <i class="fa-solid fa-right-from-bracket mx-1"></i> <span data-i18n="logout_btn">تسجيل الخروج</span>
+          </button>
+        </div>
+
+        <div class="grid sm:grid-cols-3 gap-4">
+          <button onclick="navigateTo('products')" class="p-4 rounded-2xl bg-slate-50 dark:bg-slate-800 hover:bg-brand-50 dark:hover:bg-slate-700 transition text-start space-y-1">
+            <i class="fa-solid fa-book text-brand-600 text-xl"></i>
+            <div class="font-extrabold" data-i18n="user_act_shop">تصفح الكتب</div>
+            <div class="text-xs text-slate-500" data-i18n="user_act_shop_sub">احجز أو اشترِ إصدارات جديدة</div>
+          </button>
+          <button onclick="navigateTo('tracking')" class="p-4 rounded-2xl bg-slate-50 dark:bg-slate-800 hover:bg-brand-50 dark:hover:bg-slate-700 transition text-start space-y-1">
+            <i class="fa-solid fa-truck text-emerald-600 text-xl"></i>
+            <div class="font-extrabold" data-i18n="user_act_track">تتبع طلباتي</div>
+            <div class="text-xs text-slate-500" data-i18n="user_act_track_sub">راقب حالة التوصيل</div>
+          </button>
+          <button onclick="navigateTo('invoices')" class="p-4 rounded-2xl bg-slate-50 dark:bg-slate-800 hover:bg-brand-50 dark:hover:bg-slate-700 transition text-start space-y-1">
+            <i class="fa-solid fa-file-pdf text-rose-600 text-xl"></i>
+            <div class="font-extrabold" data-i18n="user_act_inv">فواتيري PDF</div>
+            <div class="text-xs text-slate-500" data-i18n="user_act_inv_sub">تحميل الفواتير الإلكترونية</div>
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- =================================================================== -->
+    <!-- PAGE 9: PROTECTED ADMIN DASHBOARD (صفحة الإدارة المستقلة والمحمية)   -->
+    <!-- =================================================================== -->
+    <section id="page-admin" class="page-section space-y-8">
+      <!-- Admin Lock Screen (Strict Authentication Required) -->
+      <div id="admin-login-box" class="max-w-md mx-auto bg-white dark:bg-navy-900 rounded-3xl p-8 border-2 border-brand-500/30 shadow-2xl space-y-6">
+        <div class="text-center space-y-2">
+          <div class="w-16 h-16 mx-auto rounded-2xl bg-navy-900 text-brand-400 flex items-center justify-center text-3xl shadow-lg">
+            <i class="fa-solid fa-shield-halved"></i>
+          </div>
+          <h2 class="text-2xl font-black" data-i18n="admin_lock_title">بوابة الإدارة المحمية</h2>
+          <p class="text-xs text-slate-500" data-i18n="admin_lock_sub">هذه المنطقة مخصصة لمدير النظام فقط. لا يُسمح لأي زائر بالتعديل دون صلاحية الأدمن.</p>
+        </div>
+
+        <form onsubmit="loginAdmin(event)" class="space-y-4">
+          <div>
+            <label class="block text-xs font-bold mb-1" data-i18n="admin_username">اسم مستخدم الأدمن</label>
+            <input type="text" id="admin-user-input" required autocomplete="off" class="w-full px-4 py-3 rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 font-mono" />
+          </div>
+          <div>
+            <label class="block text-xs font-bold mb-1" data-i18n="admin_password">كلمة المرور الخاصة بالإدارة</label>
+            <input type="password" id="admin-pass-input" required autocomplete="off" class="w-full px-4 py-3 rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 font-mono" />
+          </div>
+          <button type="submit" class="w-full py-3.5 rounded-xl bg-brand-600 hover:bg-brand-700 text-white font-black shadow-lg transition">
+            <i class="fa-solid fa-key mx-1"></i> <span data-i18n="admin_unlock_btn">دخول لوحة التحكم</span>
+          </button>
+        </form>
+      </div>
+
+      <!-- Authenticated Admin Control Panel -->
+      <div id="admin-dashboard-panel" class="hidden space-y-8">
+        <!-- Admin Top Bar -->
+        <div class="bg-navy-900 text-white rounded-3xl p-6 flex flex-wrap items-center justify-between gap-4 shadow-lg">
+          <div class="flex items-center gap-3">
+            <div class="w-12 h-12 rounded-xl bg-brand-600 flex items-center justify-center text-xl">
+              <i class="fa-solid fa-user-shield"></i>
+            </div>
+            <div>
+              <h2 class="text-xl sm:text-2xl font-black" data-i18n="admin_panel_title">لوحة تحكم الإدارة — عمار قديح</h2>
+              <p class="text-xs text-brand-300" data-i18n="admin_panel_sub">صلاحيات كاملة لإدارة الزوار والمشترين، المنتجات، وحالات الطلبات</p>
+            </div>
+          </div>
+          <button onclick="logoutAdmin()" class="px-5 py-2.5 rounded-xl bg-rose-600 hover:bg-rose-700 text-white font-bold text-sm transition">
+            <i class="fa-solid fa-lock mx-1"></i> <span data-i18n="admin_lock_btn">قفل الإدارة وتسجيل الخروج</span>
+          </button>
+        </div>
+
+        <!-- Admin KPI Stats -->
+        <div class="grid grid-cols-2 lg:grid-cols-4 gap-4">
+          <div class="bg-white dark:bg-navy-900 p-5 rounded-2xl border border-slate-200 dark:border-slate-800">
+            <div class="text-xs text-slate-500 font-bold" data-i18n="kpi_users">إجمالي الزوار والمشترين</div>
+            <div id="kpi-users-count" class="text-3xl font-black text-emerald-600 mt-1">0</div>
+          </div>
+          <div class="bg-white dark:bg-navy-900 p-5 rounded-2xl border border-slate-200 dark:border-slate-800">
+            <div class="text-xs text-slate-500 font-bold" data-i18n="kpi_products">إجمالي الكتب والمجلات</div>
+            <div id="kpi-products-count" class="text-3xl font-black text-brand-600 mt-1">50</div>
+          </div>
+          <div class="bg-white dark:bg-navy-900 p-5 rounded-2xl border border-slate-200 dark:border-slate-800">
+            <div class="text-xs text-slate-500 font-bold" data-i18n="kpi_orders">الطلبات المسجلة</div>
+            <div id="kpi-orders-count" class="text-3xl font-black text-indigo-600 mt-1">0</div>
+          </div>
+          <div class="bg-white dark:bg-navy-900 p-5 rounded-2xl border border-slate-200 dark:border-slate-800">
+            <div class="text-xs text-slate-500 font-bold" data-i18n="kpi_revenue">إجمالي المبيعات</div>
+            <div id="kpi-revenue-total" class="text-3xl font-black text-amber-600 mt-1">$0</div>
+          </div>
+        </div>
+
+        <!-- 1. Admin Manage Visitors & Buyers (Add / Delete Any Visitor or Buyer) -->
+        <div class="bg-white dark:bg-navy-900 rounded-3xl p-6 sm:p-8 border border-slate-200 dark:border-slate-800 shadow-sm space-y-6">
+          <div class="flex flex-wrap items-center justify-between gap-4">
+            <div>
+              <h3 class="text-xl font-black flex items-center gap-2">
+                <i class="fa-solid fa-users-gear text-emerald-600"></i>
+                <span data-i18n="admin_users_heading">إدارة حسابات الزوار والمشترين (إضافة / حذف)</span>
+              </h3>
+              <p class="text-xs text-slate-500" data-i18n="admin_users_desc">يمكن للأدمن فقط إضافة مشتري جديد أو حذف أي زائر مسجل</p>
+            </div>
+          </div>
+
+          <!-- Admin Add New Buyer Form -->
+          <form onsubmit="adminAddUser(event)" class="grid sm:grid-cols-4 gap-3 p-4 rounded-2xl bg-slate-50 dark:bg-slate-800/70 border border-slate-200 dark:border-slate-700">
+            <input type="text" id="adm-new-user-name" required data-i18n-placeholder="label_fullname" placeholder="الاسم الكامل" class="px-3.5 py-2.5 rounded-xl border border-slate-300 dark:border-slate-600 bg-white dark:bg-slate-900 text-sm" />
+            <input type="email" id="adm-new-user-email" required data-i18n-placeholder="label_email" placeholder="البريد الإلكتروني" class="px-3.5 py-2.5 rounded-xl border border-slate-300 dark:border-slate-600 bg-white dark:bg-slate-900 text-sm" />
+            <input type="tel" id="adm-new-user-phone" required data-i18n-placeholder="label_phone" placeholder="رقم الجوال" class="px-3.5 py-2.5 rounded-xl border border-slate-300 dark:border-slate-600 bg-white dark:bg-slate-900 text-sm" />
+            <button type="submit" class="px-4 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-extrabold text-sm transition">
+              <i class="fa-solid fa-user-plus mx-1"></i> <span data-i18n="admin_add_user_btn">إضافة زائر/مشتري</span>
+            </button>
+          </form>
+
+          <!-- Users Table -->
+          <div class="overflow-x-auto">
+            <table class="w-full text-sm text-start border-collapse">
+              <thead>
+                <tr class="border-b border-slate-200 dark:border-slate-700 text-slate-500">
+                  <th class="py-3 px-3 text-start" data-i18n="th_name">الاسم</th>
+                  <th class="py-3 px-3 text-start" data-i18n="th_email">البريد الإلكتروني</th>
+                  <th class="py-3 px-3 text-start" data-i18n="th_phone">الهاتف</th>
+                  <th class="py-3 px-3 text-start" data-i18n="th_joined">تاريخ التسجيل</th>
+                  <th class="py-3 px-3 text-end" data-i18n="th_actions">إجراءات الأدمن</th>
+                </tr>
+              </thead>
+              <tbody id="admin-users-tbody" class="divide-y divide-slate-100 dark:divide-slate-800">
+                <!-- Populated dynamically -->
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+        <!-- 2. Admin Manage Order Tracking Statuses -->
+        <div class="bg-white dark:bg-navy-900 rounded-3xl p-6 sm:p-8 border border-slate-200 dark:border-slate-800 shadow-sm space-y-5">
+          <h3 class="text-xl font-black flex items-center gap-2">
+            <i class="fa-solid fa-truck-ramp-box text-brand-600"></i>
+            <span data-i18n="admin_orders_heading">تحديث حالات تتبع الطلبات</span>
+          </h3>
+          <div class="overflow-x-auto">
+            <table class="w-full text-sm text-start border-collapse">
+              <thead>
+                <tr class="border-b border-slate-200 dark:border-slate-700 text-slate-500">
+                  <th class="py-3 px-3 text-start" data-i18n="th_order_id">رقم الطلب</th>
+                  <th class="py-3 px-3 text-start" data-i18n="th_customer">المشتري</th>
+                  <th class="py-3 px-3 text-start" data-i18n="th_total">الإجمالي</th>
+                  <th class="py-3 px-3 text-start" data-i18n="th_status">حالة الطلب الحالية</th>
+                </tr>
+              </thead>
+              <tbody id="admin-orders-tbody" class="divide-y divide-slate-100 dark:divide-slate-800">
+                <!-- Populated dynamically -->
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+        <!-- 3. Admin Add New Product -->
+        <div class="bg-white dark:bg-navy-900 rounded-3xl p-6 sm:p-8 border border-slate-200 dark:border-slate-800 shadow-sm space-y-5">
+          <h3 class="text-xl font-black flex items-center gap-2">
+            <i class="fa-solid fa-book-medical text-indigo-600"></i>
+            <span data-i18n="admin_add_prod_heading">إضافة كتاب أو مجلة جديدة للمتجر</span>
+          </h3>
+          <form onsubmit="adminAddProduct(event)" class="grid sm:grid-cols-2 lg:grid-cols-5 gap-3">
+            <select id="adm-prod-cat" class="px-3.5 py-2.5 rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-sm font-bold">
+              <option value="books">كتب / Books</option>
+              <option value="magazines">مجلات / Magazines</option>
+              <option value="dictionaries">قواميس / Dictionaries</option>
+              <option value="novels">روايات / Novels</option>
+              <option value="science">كتب علمية / Science</option>
+            </select>
+            <input type="text" id="adm-prod-title-ar" required placeholder="اسم المنتج بالعربية" class="px-3.5 py-2.5 rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-sm" />
+            <input type="text" id="adm-prod-title-en" required placeholder="Product Title (English)" class="px-3.5 py-2.5 rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-sm" />
+            <input type="number" step="0.01" min="1" id="adm-prod-price" required placeholder="السعر ($)" class="px-3.5 py-2.5 rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-sm" />
+            <button type="submit" class="px-4 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white font-extrabold text-sm transition">
+              <i class="fa-solid fa-plus mx-1"></i> <span data-i18n="admin_save_prod_btn">إضافة للمتجر</span>
+            </button>
+          </form>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- ===================================================================== -->
+  <!-- PERSISTENT FOOTER (Across All Pages)                                  -->
+  <!-- ===================================================================== -->
+  <footer class="bg-navy-950 text-slate-300 border-t border-slate-800 mt-12">
+    <div class="max-w-7xl mx-auto px-4 py-12 grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-8">
+      <!-- Brand & Description -->
+      <div class="space-y-4">
+        <div class="flex items-center gap-3">
+          <div class="w-11 h-11 rounded-xl bg-gradient-to-br from-navy-800 to-brand-700 p-1.5 border border-brand-400/40 shrink-0">
+            <svg viewBox="0 0 100 100" class="w-full h-full" fill="none" xmlns="http://www.w3.org/2000/svg">
+              <path d="M50 18C32.3269 18 18 32.3269 18 50C18 67.6731 32.3269 82 50 82C67.6731 82 82 67.6731 82 50C82 32.3269 67.6731 18 50 18ZM50 72C37.8497 72 28 62.1503 28 50C28 37.8497 37.8497 28 50 28C62.1503 28 72 37.8497 72 50C72 62.1503 62.1503 72 50 72Z" fill="#e29e5c" />
+              <path d="M47 14L25 78H36.5L50 36L63.5 78H75L53 14H47Z" fill="#ffffff" />
+              <path d="M58 67C65 73 74 82 85 84C81 77 73 69 66 63L58 67Z" fill="#ffffff" />
+            </svg>
+          </div>
+          <div>
+            <h3 class="font-extrabold text-white text-base" data-i18n="site_name">عمار قديح لحجز وشراء الكتب والمجلات</h3>
+            <p class="text-xs text-brand-400">Ammar Qudaih Bookstore</p>
+          </div>
+        </div>
+        <p class="text-sm text-slate-400 leading-relaxed" data-i18n="footer_about">
+          وجهتكم الثقافية الموثوقة لحجز وشراء الكتب، الروايات، المجلات، والقواميس مع عروض حصرية وخدمة توصيل سريعة لكافة المناطق.
+        </p>
+        <!-- Social Media Channels -->
+        <div class="flex items-center gap-3 pt-1">
+          <a href="https://wa.me/970598145854" target="_blank" aria-label="WhatsApp" class="w-9 h-9 rounded-xl bg-slate-800 hover:bg-emerald-600 text-white flex items-center justify-center transition"><i class="fa-brands fa-whatsapp"></i></a>
+          <a href="mailto:aqudih2@students.iugaza.edu.ps" aria-label="Email" class="w-9 h-9 rounded-xl bg-slate-800 hover:bg-brand-600 text-white flex items-center justify-center transition"><i class="fa-solid fa-envelope"></i></a>
+          <a href="#facebook" onclick="showToast('Facebook: Ammar Qudaih Bookstore')" aria-label="Facebook" class="w-9 h-9 rounded-xl bg-slate-800 hover:bg-blue-600 text-white flex items-center justify-center transition"><i class="fa-brands fa-facebook-f"></i></a>
+          <a href="#instagram" onclick="showToast('Instagram: @ammar_qudaih_books')" aria-label="Instagram" class="w-9 h-9 rounded-xl bg-slate-800 hover:bg-pink-600 text-white flex items-center justify-center transition"><i class="fa-brands fa-instagram"></i></a>
+        </div>
+      </div>
+
+      <!-- Quick Links -->
+      <div class="space-y-3">
+        <h4 class="text-white font-extrabold text-base" data-i18n="footer_quick_links">روابط سريعة</h4>
+        <ul class="space-y-2 text-sm">
+          <li><button onclick="navigateTo('home')" class="hover:text-brand-400 transition" data-i18n="nav_home">الرئيسية</button></li>
+          <li><button onclick="navigateTo('products')" class="hover:text-brand-400 transition" data-i18n="nav_products">المنتجات والأقسام (50)</button></li>
+          <li><button onclick="navigateTo('offers')" class="hover:text-brand-400 transition" data-i18n="nav_offers">العروض (اشتري 2 واحصل على 3)</button></li>
+          <li><button onclick="navigateTo('tracking')" class="hover:text-brand-400 transition" data-i18n="nav_tracking">تتبع حالة الطلب</button></li>
+          <li><button onclick="navigateTo('invoices')" class="hover:text-brand-400 transition" data-i18n="nav_invoices">الفواتير وتصدير PDF</button></li>
+        </ul>
+      </div>
+
+      <!-- Portals -->
+      <div class="space-y-3">
+        <h4 class="text-white font-extrabold text-base" data-i18n="footer_portals">بوابات الحسابات</h4>
+        <ul class="space-y-2 text-sm">
+          <li><button onclick="navigateTo('user')" class="hover:text-emerald-400 transition" data-i18n="nav_user">صفحة المستخدم / تسجيل جديد</button></li>
+          <li><button onclick="navigateTo('admin')" class="hover:text-brand-400 transition" data-i18n="nav_admin">لوحة الإدارة (محمية بكلمة مرور)</button></li>
+          <li><button onclick="navigateTo('cart')" class="hover:text-brand-400 transition" data-i18n="nav_cart_full">سلة الطلبات</button></li>
+          <li><button onclick="navigateTo('checkout')" class="hover:text-brand-400 transition" data-i18n="nav_checkout">إتمام الدفع الإلكتروني</button></li>
+        </ul>
+      </div>
+
+      <!-- Geographic & Electronic Contact Info -->
+      <div class="space-y-3">
+        <h4 class="text-white font-extrabold text-base" data-i18n="footer_contact_title">معلومات الاتصال والموقع الجغرافي</h4>
+        <ul class="space-y-3 text-sm">
+          <li class="flex items-start gap-2.5">
+            <i class="fa-solid fa-location-dot text-brand-400 mt-1"></i>
+            <span data-i18n="footer_location">فلسطين - قطاع غزة - خانيونس (توصيل لكافة المناطق)</span>
+          </li>
+          <li class="flex items-center gap-2.5">
+            <i class="fa-brands fa-whatsapp text-emerald-400 text-base"></i>
+            <a href="https://wa.me/970598145854" target="_blank" class="hover:text-emerald-400 transition font-mono" dir="ltr">0598145854</a>
+          </li>
+          <li class="flex items-center gap-2.5">
+            <i class="fa-solid fa-envelope text-brand-400"></i>
+            <a href="mailto:aqudih2@students.iugaza.edu.ps" class="hover:text-brand-400 transition text-xs sm:text-sm break-all" dir="ltr">aqudih2@students.iugaza.edu.ps</a>
+          </li>
+          <li class="flex items-center gap-2.5">
+            <i class="fa-solid fa-user-tie text-amber-400"></i>
+            <span data-i18n="footer_owner">إدارة المتجر: عمار قديح</span>
+          </li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="border-t border-slate-800/80 py-4 px-4 text-center text-xs text-slate-500">
+      <span data-i18n="footer_copyright">© 2026 جميع الحقوق محفوظة لمتجر عمار قديح لحجز وشراء الكتب والمجلات (AQ Bookstore).</span>
+    </div>
+  </footer>
+
+  <!-- ===================================================================== -->
+  <!-- JAVASCRIPT APPLICATION LOGIC                                          -->
+  <!-- ===================================================================== -->
+  <script>
+    // =========================================================================
+    // 1. BILINGUAL DICTIONARY (ARABIC & ENGLISH)
+    // =========================================================================
+    const i18n = {
+      ar: {
+        top_badge: "عرض خاص",
+        welcome_strip: "مرحباً بكم في منصة عمار قديح لحجز وشراء الكتب والمجلات — اشتري 2 واحصل على 3 مجاناً!",
+        site_name: "عمار قديح لحجز وشراء الكتب والمجلات",
+        site_tagline: "مكتبتك المتكاملة للثقافة، الروايات، والمعرفة",
+        nav_home: "الرئيسية",
+        nav_products: "المنتجات والأقسام",
+        nav_offers: "العروض (2+3 مجاناً)",
+        nav_cart: "السلة",
+        nav_cart_full: "سلة الطلبات",
+        nav_checkout: "إتمام الطلب والدفع",
+        nav_tracking: "تتبع الطلب",
+        nav_invoices: "الفواتير و PDF",
+        nav_user: "حساب المستخدم",
+        nav_admin: "لوحة الإدارة",
+        hero_pill: "المنصة الأولى لحجز وشراء الكتب والمجلات العربية والعالمية",
+        hero_title: "عالمٌ من المعرفة بين يديك في متجر عمار قديح",
+        hero_subtitle: "اكتشف أكثر من 50 إصداراً متنوعاً من الكتب الفكرية، الروايات العالمية، المجلات الثقافية، والقواميس المعتمدة مع خدمة توصيل سريعة وفواتير إلكترونية فورية.",
+        hero_search_placeholder: "ابحث عن كتاب، مجلة، رواية، أو قاموس...",
+        btn_search: "بحث الآن",
+        cta_browse_books: "تصفح الكتب والروايات",
+        cta_track_order: "تتبع طلبك الآن",
+        hero_hot_offer: "عرض حصري",
+        offer_banner_title: "اشتري 2 واحصل على 3 مجاناً!",
+        offer_banner_desc: "اختر أي 5 كتب أو مجلات وسنحتسب لك سعر 2 فقط تلقائياً في السلة.",
+        cta_claim_offer: "استفد من العرض الآن",
+        feat_1_title: "5 أقسام و 50 إصداراً",
+        feat_1_desc: "تشكيلة واسعة تشمل الكتب، المجلات، القواميس، الروايات، والكتب العلمية.",
+        feat_1_btn: "استكشف الأقسام",
+        feat_2_title: "عرض 2 + 3 مجاناً",
+        feat_2_desc: "وفّر حتى 60% مع باقة القراء المميزين عند شراء كتابين والحصول على 3 مجاناً.",
+        feat_2_btn: "اذهب للعروض",
+        feat_3_title: "توصيل دقيق بالخريطة",
+        feat_3_desc: "حدد موقعك بدقة على الخريطة التفاعلية وتابع حالة طلبك خطوة بخطوة.",
+        feat_3_btn: "تتبع شحنتك",
+        feat_4_title: "دفع إلكتروني وفواتير PDF",
+        feat_4_desc: "ادفع إلكترونياً بأمان وقم بتصدير فاتورتك الضريبية الرسمية بصيغة PDF فوراً.",
+        feat_4_btn: "عرض الفواتير",
+        popular_title: "أشهر الكتب والمجلات والروايات",
+        popular_subtitle: "الأكثر طلباً وحجزاً هذا الأسبوع من قبل قراء متجر عمار قديح",
+        view_all_50: "عرض جميع المنتجات (50)",
+        add_to_cart: "أضف للسلة",
+        catalog_badge: "المكتبة الشاملة",
+        catalog_title: "الأقسام والمنتجات (5 أقسام × 10 منتجات)",
+        filter_placeholder: "تصفية بالاسم أو الوصف...",
+        offer_page_badge: "المهرجان السنوي للقراءة",
+        offer_page_title: "اشتري 2 واحصل على 3 مجاناً!",
+        offer_page_desc: "أضف أي 5 منتجات من القائمة أدناه (أو من أي قسم في المتجر) إلى سلة الطلبات، وسيقوم النظام تلقائياً بخصم قيمة أرخص 3 منتجات لتدفع ثمن 2 فقط!",
+        offer_cart_status: "القطع في سلتك حالياً:",
+        offer_go_cart: "مراجعة الخصم في السلة",
+        offer_select_heading: "اختر باقتك المفضلة (5 كتب بسعر 2)",
+        cart_page_title: "سلة الطلبات والحجوزات",
+        cart_page_subtitle: "يمكنك تعديل الكميات، إضافة ملاحظات خاصة لكل كتاب، أو حذف المنتجات",
+        cart_add_more: "إضافة المزيد من الكتب",
+        cart_summary_title: "ملخص الفاتورة",
+        cart_total_pieces: "إجمالي القطع:",
+        cart_subtotal: "المجموع الفرعي:",
+        cart_offer_discount: "خصم عرض (اشتري 2 واحصل على 3 مجاناً):",
+        cart_grand_total: "الإجمالي النهائي:",
+        cart_checkout_btn: "متابعة لإتمام الطلب والدفع",
+        checkout_title: "إتمام الطلب ونظام الدفع الإلكتروني",
+        checkout_subtitle: "أدخل بيانات التوصيل، حدد موقعك على الخريطة، واختر وسيلة الدفع المناسبة",
+        checkout_customer_info: "بيانات المستلم وعنوان التوصيل",
+        label_fullname: "الاسم الكامل *",
+        label_phone: "رقم الهاتف / واتساب *",
+        label_address: "العنوان التفصيلي (المدينة - الحي - الشارع) *",
+        label_map_pin: "حدد نقطة التوصيل على الخريطة (انقر لوضع العلامة) *",
+        pin_tooltip: "موقع التوصيل",
+        checkout_payment_title: "بوابة الدفع الإلكتروني الآمنة",
+        pay_card: "بطاقة ائتمان (Visa / Mastercard)",
+        pay_card_desc: "دفع إلكتروني فوري مشفر",
+        pay_wallet: "محفظة إلكترونية (PalPay / Jawwal Pay)",
+        pay_wallet_desc: "تحويل مباشر عبر رقم المحفظة",
+        pay_cod: "الدفع نقداً عند الاستلام",
+        pay_cod_desc: "ادفع لمندوب التوصيل عند استلام الكتب",
+        card_number: "رقم البطاقة الإلكترونية",
+        card_expiry: "تاريخ الانتهاء",
+        checkout_payable: "المبلغ المطلوب سداده:",
+        checkout_confirm_btn: "تأكيد الدفع وإصدار الفاتورة",
+        tracking_title: "تتبع حالة طلبك",
+        tracking_subtitle: "أدخل رقم الطلب الخاص بك لمعرفة مرحلته الحالية (في التحضير، في الطريق، وصل)",
+        tracking_btn: "تتبع الآن",
+        tracking_samples: "أرقام طلبات تجريبية:",
+        invoices_title: "نظام الفواتير الإلكترونية وتصدير PDF",
+        invoices_subtitle: "استعرض جميع فواتير الشراء الخاصة بك وقم بتحميلها كملف PDF رسمي مختوم",
+        export_pdf_btn: "تصدير الفاتورة بصيغة PDF",
+        user_reg_title: "تسجيل حساب زائر / مشتري جديد",
+        user_reg_sub: "أنشئ حسابك الشخصي لحفظ طلباتك وفواتيرك",
+        label_email: "البريد الإلكتروني *",
+        label_password: "كلمة المرور *",
+        user_reg_btn: "إنشاء الحساب الآن",
+        user_login_title: "تسجيل دخول المستخدم",
+        user_login_sub: "ادخل إلى حسابك المسجل مسبقاً",
+        user_login_btn: "تسجيل الدخول",
+        user_note: "هذه الصفحة مخصصة للزوار والمشترين لإدارة حساباتهم الشخصية. إدارة الموقع بالكامل محمية في صفحة الإدارة المنفصلة.",
+        user_role_badge: "عضو / مشتري مسجل",
+        logout_btn: "تسجيل الخروج",
+        user_act_shop: "تصفح الكتب",
+        user_act_shop_sub: "احجز أو اشترِ إصدارات جديدة",
+        user_act_track: "تتبع طلباتي",
+        user_act_track_sub: "راقب حالة التوصيل",
+        user_act_inv: "فواتيري PDF",
+        user_act_inv_sub: "تحميل الفواتير الإلكترونية",
+        admin_lock_title: "بوابة الإدارة المحمية",
+        admin_lock_sub: "هذه المنطقة مخصصة لمدير النظام فقط. لا يُسمح لأي زائر بالتعديل دون صلاحية الأدمن.",
+        admin_username: "اسم مستخدم الأدمن",
+        admin_password: "كلمة المرور الخاصة بالإدارة",
+        admin_unlock_btn: "دخول لوحة التحكم",
+        admin_panel_title: "لوحة تحكم الإدارة — عمار قديح",
+        admin_panel_sub: "صلاحيات كاملة لإدارة الزوار والمشترين، المنتجات، وحالات الطلبات",
+        admin_lock_btn: "قفل الإدارة وتسجيل الخروج",
+        kpi_users: "إجمالي الزوار والمشترين",
+        kpi_products: "إجمالي الكتب والمجلات",
+        kpi_orders: "الطلبات المسجلة",
+        kpi_revenue: "إجمالي المبيعات",
+        admin_users_heading: "إدارة حسابات الزوار والمشترين (إضافة / حذف)",
+        admin_users_desc: "يمكن للأدمن فقط إضافة مشتري جديد أو حذف أي زائر مسجل",
+        admin_add_user_btn: "إضافة زائر/مشتري",
+        th_name: "الاسم",
+        th_email: "البريد الإلكتروني",
+        th_phone: "الهاتف",
+        th_joined: "تاريخ التسجيل",
+        th_actions: "إجراءات الأدمن",
+        admin_orders_heading: "تحديث حالات تتبع الطلبات",
+        th_order_id: "رقم الطلب",
+        th_customer: "المشتري",
+        th_total: "الإجمالي",
+        th_status: "حالة الطلب الحالية",
+        admin_add_prod_heading: "إضافة كتاب أو مجلة جديدة للمتجر",
+        admin_save_prod_btn: "إضافة للمتجر",
+        footer_about: "وجهتكم الثقافية الموثوقة لحجز وشراء الكتب، الروايات، المجلات، والقواميس مع عروض حصرية وخدمة توصيل سريعة لكافة المناطق.",
+        footer_quick_links: "روابط سريعة",
+        footer_portals: "بوابات الحسابات",
+        footer_contact_title: "معلومات الاتصال والموقع الجغرافي",
+        footer_location: "فلسطين - قطاع غزة - خانيونس (توصيل لكافة المناطق)",
+        footer_owner: "إدارة المتجر: عمار قديح",
+        footer_copyright: "© 2026 جميع الحقوق محفوظة لمتجر عمار قديح لحجز وشراء الكتب والمجلات (AQ Bookstore)."
+      },
+      en: {
+        top_badge: "Special Offer",
+        welcome_strip: "Welcome to Ammar Qudaih Bookstore — Buy 2 and Get 3 FREE on all books & magazines!",
+        site_name: "Ammar Qudaih Bookstore & Magazines",
+        site_tagline: "Your Complete Destination for Culture, Novels & Knowledge",
+        nav_home: "Home",
+        nav_products: "Products & Categories",
+        nav_offers: "Offers (2+3 Free)",
+        nav_cart: "Cart",
+        nav_cart_full: "Shopping Cart",
+        nav_checkout: "Checkout & Payment",
+        nav_tracking: "Track Order",
+        nav_invoices: "Invoices & PDF",
+        nav_user: "User Account",
+        nav_admin: "Admin Panel",
+        hero_pill: "Premier Platform for Booking & Buying Arabic & World Books",
+        hero_title: "A World of Knowledge at Ammar Qudaih Store",
+        hero_subtitle: "Explore over 50 curated editions across Books, International Novels, Cultural Magazines, and Dictionaries with fast map-pinned delivery and instant PDF invoices.",
+        hero_search_placeholder: "Search for a book, magazine, novel, or dictionary...",
+        btn_search: "Search Now",
+        cta_browse_books: "Browse Books & Novels",
+        cta_track_order: "Track Your Order",
+        hero_hot_offer: "Hot Deal",
+        offer_banner_title: "Buy 2 & Get 3 FREE!",
+        offer_banner_desc: "Pick any 5 books or magazines and pay only for 2 automatically at checkout.",
+        cta_claim_offer: "Claim Offer Now",
+        feat_1_title: "5 Categories & 50 Editions",
+        feat_1_desc: "Rich library covering Books, Magazines, Dictionaries, Novels, and Science.",
+        feat_1_btn: "Explore Categories",
+        feat_2_title: "Buy 2 Get 3 Free Deal",
+        feat_2_desc: "Save up to 60% with our readers bundle when buying 2 items and getting 3 free.",
+        feat_2_btn: "View Offers",
+        feat_3_title: "Map-Pinned Delivery",
+        feat_3_desc: "Drop your exact delivery pin on our interactive map and track live progress.",
+        feat_3_btn: "Track Shipment",
+        feat_4_title: "E-Payment & PDF Invoices",
+        feat_4_desc: "Pay electronically with confidence and export official stamped PDF invoices.",
+        feat_4_btn: "View Invoices",
+        popular_title: "Most Popular Books, Magazines & Novels",
+        popular_subtitle: "Top booked and purchased titles this week at Ammar Qudaih Bookstore",
+        view_all_50: "View All 50 Products",
+        add_to_cart: "Add to Cart",
+        catalog_badge: "Complete Library",
+        catalog_title: "Categories & Products (5 Sections × 10 Items)",
+        filter_placeholder: "Filter by title or description...",
+        offer_page_badge: "Annual Reading Festival",
+        offer_page_title: "Buy 2 & Get 3 FREE!",
+        offer_page_desc: "Add any 5 items below (or from any store category) to your cart, and our system will automatically discount the 3 lowest-priced items so you pay for 2 only!",
+        offer_cart_status: "Items currently in your cart:",
+        offer_go_cart: "Review Discount in Cart",
+        offer_select_heading: "Build Your Bundle (5 Books for the Price of 2)",
+        cart_page_title: "Shopping Cart & Reservations",
+        cart_page_subtitle: "Adjust quantities, add custom notes per book, or remove items",
+        cart_add_more: "Add More Books",
+        cart_summary_title: "Order Summary",
+        cart_total_pieces: "Total Pieces:",
+        cart_subtotal: "Subtotal:",
+        cart_offer_discount: "Buy 2 Get 3 Free Discount:",
+        cart_grand_total: "Grand Total:",
+        cart_checkout_btn: "Proceed to Checkout & Payment",
+        checkout_title: "Order Checkout & Electronic Payment",
+        checkout_subtitle: "Enter delivery details, drop your pin on the map, and select payment method",
+        checkout_customer_info: "Recipient & Delivery Information",
+        label_fullname: "Full Name *",
+        label_phone: "Phone / WhatsApp Number *",
+        label_address: "Detailed Address (City - District - Street) *",
+        label_map_pin: "Pin Your Delivery Location on Map (Click to drop pin) *",
+        pin_tooltip: "Delivery Pin",
+        checkout_payment_title: "Secure Electronic Payment Gateway",
+        pay_card: "Credit / Debit Card (Visa / Mastercard)",
+        pay_card_desc: "Instant encrypted online payment",
+        pay_wallet: "E-Wallet (PalPay / Jawwal Pay)",
+        pay_wallet_desc: "Direct mobile wallet transfer",
+        pay_cod: "Cash on Delivery (COD)",
+        pay_cod_desc: "Pay courier upon receiving your books",
+        card_number: "Card Number",
+        card_expiry: "Expiry Date",
+        checkout_payable: "Total Payable Amount:",
+        checkout_confirm_btn: "Confirm Payment & Issue Invoice",
+        tracking_title: "Track Your Order Status",
+        tracking_subtitle: "Enter your Order ID to view live status (In Preparation, On the Way, Delivered)",
+        tracking_btn: "Track Now",
+        tracking_samples: "Sample Order IDs:",
+        invoices_title: "Electronic Invoices & PDF Export",
+        invoices_subtitle: "View all your purchase invoices and download stamped official PDF receipts",
+        export_pdf_btn: "Export Invoice as PDF",
+        user_reg_title: "Register New Visitor / Buyer Account",
+        user_reg_sub: "Create your personal account to save orders and invoices",
+        label_email: "Email Address *",
+        label_password: "Password *",
+        user_reg_btn: "Create Account Now",
+        user_login_title: "User Login",
+        user_login_sub: "Sign in to your existing buyer account",
+        user_login_btn: "Sign In",
+        user_note: "This portal is dedicated to visitors and buyers. Site administration is strictly isolated in the Admin Panel.",
+        user_role_badge: "Registered Buyer / Member",
+        logout_btn: "Sign Out",
+        user_act_shop: "Browse Books",
+        user_act_shop_sub: "Book or buy new releases",
+        user_act_track: "Track My Orders",
+        user_act_track_sub: "Monitor delivery progress",
+        user_act_inv: "My PDF Invoices",
+        user_act_inv_sub: "Download electronic receipts",
+        admin_lock_title: "Protected Admin Portal",
+        admin_lock_sub: "Restricted to Store Administrator only. Visitors cannot modify store data without admin credentials.",
+        admin_username: "Admin Username",
+        admin_password: "Admin Password",
+        admin_unlock_btn: "Unlock Admin Dashboard",
+        admin_panel_title: "Admin Control Dashboard — Ammar Qudaih",
+        admin_panel_sub: "Full privileges to manage visitors/buyers, catalog products, and order statuses",
+        admin_lock_btn: "Lock Admin & Logout",
+        kpi_users: "Total Visitors & Buyers",
+        kpi_products: "Total Books & Magazines",
+        kpi_orders: "Recorded Orders",
+        kpi_revenue: "Total Revenue",
+        admin_users_heading: "Manage Visitors & Buyers (Add / Delete)",
+        admin_users_desc: "Only the administrator can add new buyers or delete any registered visitor",
+        admin_add_user_btn: "Add Visitor/Buyer",
+        th_name: "Name",
+        th_email: "Email",
+        th_phone: "Phone",
+        th_joined: "Joined Date",
+        th_actions: "Admin Actions",
+        admin_orders_heading: "Update Order Tracking Statuses",
+        th_order_id: "Order ID",
+        th_customer: "Customer",
+        th_total: "Total",
+        th_status: "Current Order Status",
+        admin_add_prod_heading: "Add New Book or Magazine to Store",
+        admin_save_prod_btn: "Add to Store",
+        footer_about: "Your trusted cultural destination for booking and purchasing books, novels, magazines, and dictionaries with exclusive offers and fast delivery.",
+        footer_quick_links: "Quick Links",
+        footer_portals: "Account Portals",
+        footer_contact_title: "Contact & Geographic Location",
+        footer_location: "Palestine - Gaza Strip - Khan Yunis (Delivery Available)",
+        footer_owner: "Store Manager: Ammar Qudaih",
+        footer_copyright: "© 2026 All Rights Reserved to Ammar Qudaih Bookstore & Magazines (AQ Bookstore)."
+      }
+    };
+
+    // =========================================================================
+    // 2. 5 CATEGORIES & 50 UNIQUE PRODUCTS (10 PER CATEGORY, UNIQUE VISUALS)
+    // =========================================================================
+    const categoriesData = [
+      { id: 'books', ar: 'كتب ثقافية وفكرية', en: 'Books', icon: 'fa-book' },
+      { id: 'magazines', ar: 'مجلات دورية', en: 'Magazines', icon: 'fa-newspaper' },
+      { id: 'dictionaries', ar: 'قواميس ومعاجم', en: 'Dictionaries', icon: 'fa-spell-check' },
+      { id: 'novels', ar: 'روايات عالمية وعربية', en: 'Novels', icon: 'fa-feather-pointed' },
+      { id: 'science', ar: 'كتب علمية وتقنية', en: 'Science & Tech', icon: 'fa-atom' }
+    ];
+
+    // Unique curated color palettes & patterns so all 50 covers look completely distinct
+    const coverPalettes = [
+      ['#1e3a8a', '#3b82f6'], ['#7c2d12', '#ea580c'], ['#064e3b', '#10b981'], ['#4c1d95', '#8b5cf6'], ['#881337', '#f43f5e'],
+      ['#134e4a', '#14b8a6'], ['#713f12', '#eab308'], ['#312e81', '#6366f1'], ['#701a75', '#d946ef'], ['#1f2937', '#6b7280'],
+      ['#9a3412', '#fb923c'], ['#1e40af', '#60a5fa'], ['#14532d', '#4ade80'], ['#581c87', '#c084fc'], ['#9f1239', '#fb7185'],
+      ['#115e59', '#2dd4bf'], ['#854d0e', '#facc15'], ['#3730a3', '#818cf8'], ['#86198f', '#e879f9'], ['#0f172a', '#475569'],
+      ['#b45309', '#f59e0b'], ['#0369a1', '#38bdf8'], ['#15803d', '#22c55e'], ['#6d28d9', '#a78bfa'], ['#be123c', '#fda4af'],
+      ['#0f766e', '#5eead4'], ['#a16207', '#fde047'], ['#4338ca', '#a5b4fc'], ['#a21caf', '#f0abfc'], ['#334155', '#94a3b8'],
+      ['#c2410c', '#fdba74'], ['#0284c7', '#7dd3fc'], ['#166534', '#86efac'], ['#5b21b6', '#c4b5fd'], ['#be185d', '#f472b6'],
+      ['#0d9488', '#99f6e4'], ['#ca8a04', '#fef08a'], ['#4f46e5', '#c7d2fe'], ['#c026d3', '#f5d0fe'], ['#1e293b', '#64748b'],
+      ['#991b1b', '#f87171'], ['#1d4ed8', '#93c5fd'], ['#047857', '#6ee7b7'], ['#7e22ce', '#d8b4fe'], ['#db2777', '#f9a8d4'],
+      ['#0891b2', '#67e8f9'], ['#d97706', '#fcd34d'], ['#2563eb', '#bfdbfe'], ['#059669', '#a7f3d0'], ['#9333ea', '#e9d5ff']
+    ];
+
+    const initialProducts = [
+      // --- CATEGORY 1: BOOKS (10 ITEMS) ---
+      { id: 1, category: 'books', titleAr: 'مقدمة ابن خلدون', titleEn: 'The Muqaddimah', descAr: 'المرجع التأسيسي في علم الاجتماع وفلسفة التاريخ والحضارات.', descEn: 'Foundational masterpiece on sociology, history, and human civilization.', price: 18.00, icon: 'fa-landmark', popular: true },
+      { id: 2, category: 'books', titleAr: 'العادات الذرية', titleEn: 'Atomic Habits', descAr: 'دليل عملي لبناء العادات الإيجابية وكسر السلوكيات السلبية بخطوات صغيرة.', descEn: 'Proven framework for building good habits and breaking bad ones.', price: 16.50, icon: 'fa-bolt', popular: true },
+      { id: 3, category: 'books', titleAr: 'فقه السيرة النبوية', titleEn: 'Jurisprudence of Prophetic Biography', descAr: 'دراسة تحليلية معمقة للدروس والعبر المستفادة من السيرة العطرة.', descEn: 'Analytical study of lessons and wisdom from the Prophetic biography.', price: 15.00, icon: 'fa-mosque', popular: false },
+      { id: 4, category: 'books', titleAr: 'التفكير السريع والبطيء', titleEn: 'Thinking, Fast and Slow', descAr: 'استكشاف علمي لنظامي التفكير البشري واتخاذ القرارات الاقتصادية.', descEn: 'Exploration of the two systems that drive the way we think and decide.', price: 21.00, icon: 'fa-brain', popular: false },
+      { id: 5, category: 'books', titleAr: 'أغنى رجل في بابل', titleEn: 'The Richest Man in Babylon', descAr: 'أسرار الثروة والادخار والاستثمار بأسلوب قصصي ملهم.', descEn: 'Timeless financial wisdom told through ancient Babylonian parables.', price: 12.00, icon: 'fa-coins', popular: false },
+      { id: 6, category: 'books', titleAr: 'فن اللامبالاة', titleEn: 'The Subtle Art of Not Giving a F*ck', descAr: 'منهج واقعي للتركيز على الأولويات الجوهرية في الحياة.', descEn: 'Counterintuitive approach to living a good and focused life.', price: 14.50, icon: 'fa-compass', popular: false },
+      { id: 7, category: 'books', titleAr: 'تاريخ القدس وفلسطين', titleEn: 'History of Jerusalem & Palestine', descAr: 'توثيق تاريخي وحضاري شامل لأرض فلسطين عبر العصور.', descEn: 'Comprehensive historical documentation of Palestine across eras.', price: 24.00, icon: 'fa-monument', popular: false },
+      { id: 8, category: 'books', titleAr: 'قوة الآن', titleEn: 'The Power of Now', descAr: 'دليل للهدوء النفسي والتركيز الذهني في اللحظة الحاضرة.', descEn: 'Guide to mindfulness, inner peace, and living in the present.', price: 13.50, icon: 'fa-sun', popular: false },
+      { id: 9, category: 'books', titleAr: 'سيكولوجية الجماهير', titleEn: 'The Crowd: A Study of Popular Mind', descAr: 'تحليل نفسي واجتماعي لسلوك المجموعات وتأثير الإعلام.', descEn: 'Psychological analysis of collective behavior and public opinion.', price: 11.50, icon: 'fa-users', popular: false },
+      { id: 10, category: 'books', titleAr: 'الأب الغني والأب الفقير', titleEn: 'Rich Dad Poor Dad', descAr: 'مبادئ الثقافة المالية وبناء الأصول والاستقلال المالي.', descEn: 'Essential lessons on financial literacy and asset building.', price: 15.50, icon: 'fa-chart-line', popular: false },
+
+      // --- CATEGORY 2: MAGAZINES (10 ITEMS) ---
+      { id: 11, category: 'magazines', titleAr: 'مجلة العربي الثقافية', titleEn: 'Al-Arabi Cultural Magazine', descAr: 'العدد الشهري الشامل للأدب والفنون والاستطلاعات المصورة.', descEn: 'Monthly cultural edition covering literature, arts, and world reports.', price: 6.00, icon: 'fa-feather', popular: true },
+      { id: 12, category: 'magazines', titleAr: 'مجلة ناشيونال جيوغرافيك العربية', titleEn: 'National Geographic Arabic', descAr: 'استكشافات مذهلة للطبيعة، الفضاء، والحياة البرية بعدسات عالمية.', descEn: 'Stunning photography and stories on nature, space, and wildlife.', price: 8.50, icon: 'fa-earth-africa', popular: true },
+      { id: 13, category: 'magazines', titleAr: 'مجلة القافلة الثقافية', titleEn: 'Al-Qafilah Magazine', descAr: 'مقالات فكرية وعلمية وفنية بأقلام نخبة الكتاب العرب.', descEn: 'Intellectual, scientific, and artistic essays by leading Arab writers.', price: 5.50, icon: 'fa-camel', popular: false },
+      { id: 14, category: 'magazines', titleAr: 'مجلة العلوم والتقنية', titleEn: 'Science & Tech Monthly', descAr: 'أحدث ابتكارات الذكاء الاصطناعي، الروبوتات، وتكنولوجيا المستقبل.', descEn: 'Latest breakthroughs in AI, robotics, and future technologies.', price: 7.00, icon: 'fa-microchip', popular: false },
+      { id: 15, category: 'magazines', titleAr: 'مجلة الدوحة الأدبية', titleEn: 'Al-Doha Literary Magazine', descAr: 'ملفات خاصة عن الرواية العربية والمسرح والنقد الأدبي.', descEn: 'Special dossiers on Arabic novels, theater, and literary criticism.', price: 5.00, icon: 'fa-masks-theater', popular: false },
+      { id: 16, category: 'magazines', titleAr: 'مجلة عالم المعرفة المصورة', titleEn: 'World of Knowledge Illustrated', descAr: 'تبسيط العلوم الإنسانية والاجتماعية للقارئ المعاصر.', descEn: 'Accessible humanities and social sciences for modern readers.', price: 6.50, icon: 'fa-lightbulb', popular: false },
+      { id: 17, category: 'magazines', titleAr: 'مجلة رواد الأعمال', titleEn: 'Entrepreneurs & Business Mag', descAr: 'قصص نجاح الشركات الناشئة واستراتيجيات الإدارة الحديثة.', descEn: 'Startup success stories and modern management strategies.', price: 7.50, icon: 'fa-briefcase', popular: false },
+      { id: 18, category: 'magazines', titleAr: 'مجلة ماجد للأطفال والناشئة', titleEn: 'Majid Youth Magazine', descAr: 'قصص مصورة تربوية وألغاز تنمي ذكاء الأطفال.', descEn: 'Educational comics and puzzles nurturing young minds.', price: 4.00, icon: 'fa-puzzle-piece', popular: false },
+      { id: 19, category: 'magazines', titleAr: 'مجلة العمارة والتصميم', titleEn: 'Architecture & Design Digest', descAr: 'روائع التصميم الداخلي والعمارة المستدامة حول العالم.', descEn: 'Masterpieces of interior design and sustainable architecture.', price: 9.00, icon: 'fa-compass-drafting', popular: false },
+      { id: 20, category: 'magazines', titleAr: 'مجلة الصحة والغذاء', titleEn: 'Health & Nutrition Journal', descAr: 'نصائح طبية موثوقة وأنظمة غذائية لحياة صحية متوازنة.', descEn: 'Trusted medical advice and nutrition guides for balanced living.', price: 5.50, icon: 'fa-heart-pulse', popular: false },
+
+      // --- CATEGORY 3: DICTIONARIES (10 ITEMS) ---
+      { id: 21, category: 'dictionaries', titleAr: 'قاموس المورد الحديث (إنجليزي-عربي)', titleEn: 'Al-Mawrid Modern Dictionary (EN-AR)', descAr: 'القاموس الأشهر للطلاب والمترجمين بأكثر من 100 ألف مدخل.', descEn: 'Premier English-Arabic dictionary with over 100,000 entries.', price: 22.00, icon: 'fa-language', popular: true },
+      { id: 22, category: 'dictionaries', titleAr: 'المعجم الوسيط', titleEn: 'Al-Mu’jam Al-Wasit', descAr: 'معجم اللغة العربية المعتمد من مجمع اللغة العربية بالقاهرة.', descEn: 'Authoritative Arabic language lexicon by the Arabic Language Academy.', price: 25.00, icon: 'fa-book-atlas', popular: false },
+      { id: 23, category: 'dictionaries', titleAr: 'قاموس أكسفورد المتقدم', titleEn: 'Oxford Advanced Learner’s Dictionary', descAr: 'مرجع شامل لتعلم المفردات الإنجليزية والنطق الصوتي والأمثلة.', descEn: 'Comprehensive reference for English vocabulary, phonetics, and usage.', price: 28.00, icon: 'fa-graduation-cap', popular: false },
+      { id: 24, category: 'dictionaries', titleAr: 'قاموس لسان العرب الميسر', titleEn: 'Lisan Al-Arab Concise Lexicon', descAr: 'تراث اللغة العربية وأصول الكلمات مرتباً بأسلوب عصري سهل.', descEn: 'Classical Arabic etymology and roots arranged in an accessible format.', price: 32.00, icon: 'fa-scroll', popular: false },
+      { id: 25, category: 'dictionaries', titleAr: 'القاموس الطبي الموحد', titleEn: 'Unified Medical Dictionary', descAr: 'مصطلحات الطب والصيدلة والتمريض باللغتين العربية والإنجليزية.', descEn: 'Bilingual medical, pharmaceutical, and nursing terminology reference.', price: 26.50, icon: 'fa-stethoscope', popular: false },
+      { id: 26, category: 'dictionaries', titleAr: 'قاموس المصطلحات الهندسية والتقنية', titleEn: 'Engineering & Tech Dictionary', descAr: 'مرجع المهندسين والمبرمجين للمصطلحات التقنية الحديثة.', descEn: 'Essential reference for engineers and developers on technical terms.', price: 19.50, icon: 'fa-gears', popular: false },
+      { id: 27, category: 'dictionaries', titleAr: 'قاموس المنهل (فرنسي-عربي)', titleEn: 'Al-Manhal Dictionary (FR-AR)', descAr: 'القاموس الشامل للغة الفرنسية وآدابها وترجمتها للعربية.', descEn: 'Comprehensive French-Arabic dictionary for students and translators.', price: 20.00, icon: 'fa-earth-europe', popular: false },
+      { id: 28, category: 'dictionaries', titleAr: 'قاموس القانون والاقتصاد', titleEn: 'Legal & Economic Dictionary', descAr: 'توضيح دقيق للمصطلحات القانونية والتجارية والمصرفية.', descEn: 'Accurate definitions of legal, commercial, and banking terminology.', price: 23.00, icon: 'fa-scale-balanced', popular: false },
+      { id: 29, category: 'dictionaries', titleAr: 'قاموس المترادفات والأضداد', titleEn: 'Arabic Synonyms & Antonyms Thesaurus', descAr: 'كنز لغوي للكتاب والشعراء لإثراء الأسلوب البياني.', descEn: 'Linguistic treasure for writers and poets to enrich expression.', price: 14.00, icon: 'fa-pen-nib', popular: false },
+      { id: 30, category: 'dictionaries', titleAr: 'قاموس الجيب المصور للأطفال', titleEn: 'Illustrated Children’s Picture Dictionary', descAr: 'تعليم المفردات الأساسية بالصور الملونة ثلاثية اللغات.', descEn: 'Teaches foundational vocabulary with colorful trilingual illustrations.', price: 10.50, icon: 'fa-shapes', popular: false },
+
+      // --- CATEGORY 4: NOVELS (10 ITEMS) ---
+      { id: 31, category: 'novels', titleAr: 'رجال في الشمس', titleEn: 'Men in the Sun (Ghassan Kanafani)', descAr: 'رائعة الأديب الفلسطيني غسان كنفاني الخالدة في الأدب العربي.', descEn: 'Ghassan Kanafani’s iconic masterpiece of Palestinian literature.', price: 11.00, icon: 'fa-sun-plant-wilt', popular: true },
+      { id: 32, category: 'novels', titleAr: 'ثلاثية غرناطة', titleEn: 'Granada Trilogy (Radwa Ashour)', descAr: 'ملحمة تاريخية إنسانية ترصد سقوط الأندلس بعيون عائلة غرناطية.', descEn: 'Epic historical saga chronicling Granada through generations.', price: 19.00, icon: 'fa-archway', popular: true },
+      { id: 33, category: 'novels', titleAr: 'الجريمة والعقاب', titleEn: 'Crime and Punishment (Dostoevsky)', descAr: 'تحفة دوستويفسكي النفسية والفلسفية في أعماق النفس البشرية.', descEn: 'Dostoevsky’s profound psychological exploration of guilt and redemption.', price: 17.50, icon: 'fa-gavel', popular: false },
+      { id: 34, category: 'novels', titleAr: 'الخيميائي', titleEn: 'The Alchemist (Paulo Coelho)', descAr: 'رحلة البحث عن الذات وتحقيق الأسطورة الشخصية عبر الصحراء.', descEn: 'Inspirational tale of following one’s dreams across the desert.', price: 13.00, icon: 'fa-star-and-crescent', popular: false },
+      { id: 35, category: 'novels', titleAr: 'مئة عام من العزلة', titleEn: 'One Hundred Years of Solitude', descAr: 'رائعة الواقعية السحرية لغابرييل غارسيا ماركيز.', descEn: 'Gabriel García Márquez’s landmark novel of magical realism.', price: 18.50, icon: 'fa-tree', popular: false },
+      { id: 36, category: 'novels', titleAr: 'أرض زيكولا', titleEn: 'Land of Zykola', descAr: 'رواية خيال وتشويق عربية حيث تُقاس التعاملات بوحدات الذكاء.', descEn: 'Thrilling Arabic fantasy novel where intelligence is the currency.', price: 12.50, icon: 'fa-wand-magic-sparkles', popular: false },
+      { id: 37, category: 'novels', titleAr: 'البؤساء', titleEn: 'Les Misérables (Victor Hugo)', descAr: 'ملحمة العدالة والرحمة والكفاح الإنساني لفيكتور هوغو.', descEn: 'Victor Hugo’s monumental story of justice, mercy, and humanity.', price: 20.50, icon: 'fa-flag', popular: false },
+      { id: 38, category: 'novels', titleAr: 'عائد إلى حيفا', titleEn: 'Returning to Haifa', descAr: 'رواية إنسانية عميقة تطرح أسئلة الهوية والانتماء والوطن.', descEn: 'Poignant novel exploring identity, belonging, and homeland.', price: 10.00, icon: 'fa-key', popular: false },
+      { id: 39, category: 'novels', titleAr: 'رواية 1984', titleEn: '1984 (George Orwell)', descAr: 'الرواية الديستوبية الأشهر حول الحرية والمراقبة الفكرية.', descEn: 'George Orwell’s classic dystopian novel on freedom and truth.', price: 14.00, icon: 'fa-eye', popular: false },
+      { id: 40, category: 'novels', titleAr: 'قواعد العشق الأربعون', titleEn: 'The Forty Rules of Love', descAr: 'رواية تمزج بين الحاضر والتاريخ الصوفي لجلال الدين الرومي.', descEn: 'Interwoven tale of modern life and Rumi’s spiritual philosophy.', price: 16.00, icon: 'fa-heart', popular: false },
+
+      // --- CATEGORY 5: SCIENCE & TECH BOOKS (10 ITEMS) ---
+      { id: 41, category: 'science', titleAr: 'تاريخ موجز للزمان', titleEn: 'A Brief History of Time (Hawking)', descAr: 'رحلة ستيفن هوكينغ لتبسيط أسرار الكون والثقوب السوداء والزمن.', descEn: 'Stephen Hawking’s landmark guide to cosmology and black holes.', price: 17.00, icon: 'fa-meteor', popular: true },
+      { id: 42, category: 'science', titleAr: 'الذكاء الاصطناعي وتعلم الآلة', titleEn: 'Artificial Intelligence & Machine Learning', descAr: 'مدخل عملي لفهم الشبكات العصبية والخوارزميات الحديثة.', descEn: 'Practical introduction to neural networks and modern algorithms.', price: 27.00, icon: 'fa-robot', popular: false },
+      { id: 43, category: 'science', titleAr: 'الكود النظيف (Clean Code)', titleEn: 'Clean Code: Agile Software Craftsmanship', descAr: 'المرجع الأساسي لكل مبرمج لكتابة برمجيات احترافية قابلة للصيانة.', descEn: 'Essential handbook for writing maintainable, professional software.', price: 29.50, icon: 'fa-code', popular: false },
+      { id: 44, category: 'science', titleAr: 'الكون الأنيق', titleEn: 'The Elegant Universe', descAr: 'شرح مبسط لنظرية الأوتار الفائقة وتوحيد قوانين الفيزياء.', descEn: 'Accessible explanation of string theory and unified physics.', price: 19.50, icon: 'fa-atom', popular: false },
+      { id: 45, category: 'science', titleAr: 'أساسيات الأمن السيبراني', titleEn: 'Cybersecurity & Network Defense', descAr: 'حماية الأنظمة والبيانات من الهجمات الرقمية والتشفير الحديث.', descEn: 'Protecting systems and data against cyber threats and cryptography.', price: 24.50, icon: 'fa-shield-virus', popular: false },
+      { id: 46, category: 'science', titleAr: 'الجين الأناني', titleEn: 'The Selfish Gene', descAr: 'نظرة علمية عميقة في علم الأحياء الجزيئي والوراثة.', descEn: 'Deep scientific perspective on molecular biology and genetics.', price: 18.00, icon: 'fa-dna', popular: false },
+      { id: 47, category: 'science', titleAr: 'مقدمة في الخوارزميات وهياكل البيانات', titleEn: 'Introduction to Algorithms & Data Structures', descAr: 'المرجع الأكاديمي والعملي لحل المشكلات البرمجية بكفاءة.', descEn: 'Academic and practical guide to efficient algorithmic problem solving.', price: 31.00, icon: 'fa-diagram-project', popular: false },
+      { id: 48, category: 'science', titleAr: 'فيزياء المستقبل', titleEn: 'Physics of the Future (Michio Kaku)', descAr: 'كيف ستغير العلوم شكل الطب والطاقة والفضاء خلال القرن الحالي.', descEn: 'How science will shape medicine, energy, and space this century.', price: 16.50, icon: 'fa-rocket', popular: false },
+      { id: 49, category: 'science', titleAr: 'هندسة الطاقة المتجددة', titleEn: 'Renewable Energy Engineering', descAr: 'تقنيات الطاقة الشمسية وطاقة الرياح والاستدامة البيئية.', descEn: 'Solar, wind, and sustainable green energy engineering technologies.', price: 23.50, icon: 'fa-solar-panel', popular: false },
+      { id: 50, category: 'science', titleAr: 'تطوير تطبيقات الويب الحديثة', titleEn: 'Modern Full-Stack Web Development', descAr: 'دليل متكامل لبناء منصات الويب التفاعلية وقواعد البيانات.', descEn: 'Complete guide to building interactive web platforms and databases.', price: 22.50, icon: 'fa-laptop-code', popular: false }
+    ];
+
+    // =========================================================================
+    // 3. APPLICATION STATE & LOCAL STORAGE PERSISTENCE
+    // =========================================================================
+    let state = {
+      lang: localStorage.getItem('aq_lang') || 'ar',
+      theme: localStorage.getItem('aq_theme') || 'light',
+      currentPage: 'home',
+      activeCategory: 'books',
+      products: JSON.parse(localStorage.getItem('aq_products')) || initialProducts,
+      cart: JSON.parse(localStorage.getItem('aq_cart')) || [],
+      users: JSON.parse(localStorage.getItem('aq_users')) || [
+        { id: 101, name: 'سارة محمود النجار', email: 'sara.najjar@example.com', phone: '0599123456', joined: '2026-11-10' },
+        { id: 102, name: 'خالد وليد الأغا', email: 'khaled.agha@example.com', phone: '0597654321', joined: '2026-11-24' },
+        { id: 103, name: 'نور الدين أبو شنب', email: 'noor.shanab@example.com', phone: '0598887766', joined: '2026-12-02' }
+      ],
+      currentUser: JSON.parse(localStorage.getItem('aq_current_user')) || null,
+      isAdminAuthenticated: sessionStorage.getItem('aq_admin_auth') === 'true',
+      orders: JSON.parse(localStorage.getItem('aq_orders')) || [
+        {
+          id: 'AQ-2026-1001',
+          customerName: 'سارة محمود النجار',
+          phone: '0599123456',
+          address: 'غزة - خانيونس - حي الأمل',
+          coords: '31.3489° N, 34.3012° E',
+          paymentMethod: 'Visa / Mastercard',
+          status: 'on_the_way', // 'preparing', 'on_the_way', 'delivered'
+          date: '2026-12-12',
+          items: [
+            { id: 1, titleAr: 'مقدمة ابن خلدون', titleEn: 'The Muqaddimah', price: 18.00, qty: 1, note: 'تغليف هدية' },
+            { id: 31, titleAr: 'رجال في الشمس', titleEn: 'Men in the Sun', price: 11.00, qty: 1, note: '' }
+          ],
+          subtotal: 29.00,
+          discount: 0,
+          total: 29.00
+        },
+        {
+          id: 'AQ-2026-1002',
+          customerName: 'خالد وليد الأغا',
+          phone: '0597654321',
+          address: 'غزة - الرمال - شارع الوحدة',
+          coords: '31.5167° N, 34.4500° E',
+          paymentMethod: 'PalPay / Jawwal Pay',
+          status: 'delivered',
+          date: '2026-12-10',
+          items: [
+            { id: 21, titleAr: 'قاموس المورد الحديث', titleEn: 'Al-Mawrid Modern Dictionary', price: 22.00, qty: 1, note: '' }
+          ],
+          subtotal: 22.00,
+          discount: 0,
+          total: 22.00
+        }
+      ],
+      selectedInvoiceId: null,
+      pinCoords: '31.3462° N, 34.3063° E'
+    };
+
+    function saveState() {
+      localStorage.setItem('aq_lang', state.lang);
+      localStorage.setItem('aq_theme', state.theme);
+      localStorage.setItem('aq_products', JSON.stringify(state.products));
+      localStorage.setItem('aq_cart', JSON.stringify(state.cart));
+      localStorage.setItem('aq_users', JSON.stringify(state.users));
+      localStorage.setItem('aq_current_user', JSON.stringify(state.currentUser));
+      localStorage.setItem('aq_orders', JSON.stringify(state.orders));
+    }
+
+    // =========================================================================
+    // 4. UNIQUE BOOK/MAGAZINE COVER GENERATOR (50 DISTINCT COVERS, ZERO BROKEN URLS)
+    // =========================================================================
+    function getProductCoverHTML(product) {
+      const palette = coverPalettes[(product.id - 1) % coverPalettes.length];
+      const [c1, c2] = palette;
+      const catObj = categoriesData.find(c => c.id === product.category) || categoriesData[0];
+      const catLabel = state.lang === 'ar' ? catObj.ar : catObj.en;
+      const title = state.lang === 'ar' ? product.titleAr : product.titleEn;
+      const patternAngle = (product.id * 37) % 360;
+
+      return `
+        <div class="relative w-full h-52 rounded-2xl overflow-hidden shadow-inner flex flex-col justify-between p-4 text-white select-none"
+             style="background: linear-gradient(${135 + (product.id % 45)}deg, ${c1} 0%, ${c2} 100%);">
+          <!-- Unique Geometric SVG Cover Art Overlay -->
+          <svg class="absolute inset-0 w-full h-full opacity-20 pointer-events-none" viewBox="0 0 200 200" preserveAspectRatio="none">
+            <circle cx="${(product.id * 29) % 180}" cy="${(product.id * 43) % 180}" r="${35 + (product.id % 30)}" fill="white" />
+            <rect x="${(product.id * 17) % 120}" y="${(product.id * 23) % 120}" width="70" height="70" rx="14" transform="rotate(${patternAngle} 100 100)" stroke="white" stroke-width="3" fill="none" />
+          </svg>
+          <!-- Book Spine Binding Effect -->
+          <div class="absolute inset-y-0 ltr:left-0 rtl:right-0 w-3 bg-black/25 border-white/10 ltr:border-r rtl:border-l"></div>
+
+          <div class="relative z-10 flex items-center justify-between gap-2">
+            <span class="px-2.5 py-0.5 rounded-full bg-black/30 backdrop-blur-sm text-[10px] font-extrabold tracking-wide">
+              ${catLabel}
+            </span>
+            <span class="text-[10px] font-mono opacity-80">#AQ-${String(product.id).padStart(2, '0')}</span>
+          </div>
+
+          <div class="relative z-10 my-auto text-center px-2 space-y-2">
+            <div class="w-12 h-12 mx-auto rounded-2xl bg-white/20 backdrop-blur-md flex items-center justify-center text-2xl shadow-md border border-white/30">
+              <i class="fa-solid ${product.icon || 'fa-book'}"></i>
+            </div>
+            <h4 class="font-black text-sm sm:text-base leading-snug line-clamp-2 drop-shadow">
+              ${title}
+            </h4>
+          </div>
+
+          <div class="relative z-10 flex items-center justify-between text-[10px] opacity-85 border-t border-white/20 pt-1.5">
+            <span>AQ Editions</span>
+            <span>2026</span>
+          </div>
+        </div>
+      `;
+    }
+
+    // =========================================================================
+    // 5. NAVIGATION, LANGUAGE & THEME CONTROLLERS
+    // =========================================================================
+    function navigateTo(pageId) {
+      state.currentPage = pageId;
+      document.querySelectorAll('.page-section').forEach(sec => sec.classList.remove('active'));
+      const target = document.getElementById(`page-${pageId}`);
+      if (target) target.classList.add('active');
+
+      // Highlight active nav item
+      document.querySelectorAll('.nav-link').forEach(btn => {
+        if (btn.dataset.nav === pageId) {
+          btn.classList.add('bg-brand-600', 'text-white', 'shadow-sm');
+        } else {
+          btn.classList.remove('bg-brand-600', 'text-white', 'shadow-sm');
+        }
+      });
+
+      // Refresh page-specific renders
+      if (pageId === 'home') renderHomePopular();
+      if (pageId === 'products') { renderCategoryTabs(); renderProductsGrid(); }
+      if (pageId === 'offers') renderOffersPage();
+      if (pageId === 'cart') renderCartPage();
+      if (pageId === 'checkout') renderCheckoutPage();
+      if (pageId === 'tracking') renderTrackingPage();
+      if (pageId === 'invoices') renderInvoicesPage();
+      if (pageId === 'user') renderUserPortal();
+      if (pageId === 'admin') renderAdminPortal();
+
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function toggleMobileMenu() {
+      document.getElementById('mobile-nav').classList.toggle('hidden');
+    }
+
+    function toggleLanguage() {
+      state.lang = state.lang === 'ar' ? 'en' : 'ar';
+      applyLanguageAndTheme();
+      saveState();
+      navigateTo(state.currentPage);
+      showToast(state.lang === 'ar' ? 'تم التبديل إلى اللغة العربية' : 'Switched to English');
+    }
+
+    function toggleTheme() {
+      state.theme = state.theme === 'light' ? 'dark' : 'light';
+      applyLanguageAndTheme();
+      saveState();
+    }
+
+    function applyLanguageAndTheme() {
+      const html = document.documentElement;
+      html.lang = state.lang;
+      html.dir = state.lang === 'ar' ? 'rtl' : 'ltr';
+
+      if (state.theme === 'dark') {
+        html.classList.add('dark');
+        document.getElementById('theme-icon').className = 'fa-solid fa-sun text-base';
+      } else {
+        html.classList.remove('dark');
+        document.getElementById('theme-icon').className = 'fa-solid fa-moon text-base';
+      }
+
+      document.getElementById('lang-label').textContent = state.lang === 'ar' ? 'English' : 'العربية';
+
+      // Translate static elements
+      const dict = i18n[state.lang];
+      document.querySelectorAll('[data-i18n]').forEach(el => {
+        const key = el.getAttribute('data-i18n');
+        if (dict[key]) el.textContent = dict[key];
+      });
+      document.querySelectorAll('[data-i18n-placeholder]').forEach(el => {
+        const key = el.getAttribute('data-i18n-placeholder');
+        if (dict[key]) el.placeholder = dict[key];
+      });
+
+      updateCartBadge();
+      updateUserNavLabel();
+    }
+
+    function showToast(message, type = 'success') {
+      const container = document.getElementById('toast-container');
+      const toast = document.createElement('div');
+      const bg = type === 'error' ? 'bg-rose-600' : 'bg-navy-900 dark:bg-brand-600';
+      toast.className = `${bg} text-white px-4 py-3 rounded-2xl shadow-xl border border-white/15 text-sm font-bold flex items-center gap-2.5 pointer-events-auto transform transition-all duration-300`;
+      toast.innerHTML = `<i class="fa-solid ${type === 'error' ? 'fa-circle-exclamation' : 'fa-circle-check'} text-amber-300"></i><span>${message}</span>`;
+      container.appendChild(toast);
+      setTimeout(() => {
+        toast.style.opacity = '0';
+        setTimeout(() => toast.remove(), 300);
+      }, 2800);
+    }
+
+    // =========================================================================
+    // 6. PRODUCT CARD RENDERER & HOME SEARCH
+    // =========================================================================
+    function createProductCardHTML(product) {
+      const title = state.lang === 'ar' ? product.titleAr : product.titleEn;
+      const desc = state.lang === 'ar' ? product.descAr : product.descEn;
+      const btnText = i18n[state.lang].add_to_cart;
+
+      return `
+        <div class="book-card bg-white dark:bg-navy-900 rounded-3xl p-4 border border-slate-200/90 dark:border-slate-800 shadow-sm hover:shadow-xl flex flex-col justify-between gap-4">
+          <div class="space-y-3">
+            ${getProductCoverHTML(product)}
+            <div class="space-y-1.5 px-1">
+              <h3 class="font-extrabold text-base text-navy-900 dark:text-white line-clamp-1" title="${title}">${title}</h3>
+              <p class="text-xs text-slate-600 dark:text-slate-400 line-clamp-2 leading-relaxed">${desc}</p>
+            </div>
+          </div>
+
+          <div class="pt-3 border-t border-slate-100 dark:border-slate-800 flex items-center justify-between gap-2 px-1">
+            <div>
+              <span class="text-lg font-black text-brand-600 dark:text-brand-400">$${product.price.toFixed(2)}</span>
+            </div>
+            <button onclick="addToCart(${product.id})" class="px-4 py-2 rounded-xl bg-navy-900 dark:bg-brand-600 hover:bg-brand-600 dark:hover:bg-brand-500 text-white text-xs font-extrabold transition flex items-center gap-1.5 shadow-sm">
+              <i class="fa-solid fa-cart-plus"></i>
+              <span>${btnText}</span>
+            </button>
+          </div>
+        </div>
+      `;
+    }
+
+    function renderHomePopular() {
+      const grid = document.getElementById('home-popular-grid');
+      const popular = state.products.filter(p => p.popular).slice(0, 8);
+      grid.innerHTML = popular.map(p => createProductCardHTML(p)).join('');
+    }
+
+    function executeHomeSearch() {
+      const q = document.getElementById('home-search-input').value.trim();
+      navigateTo('products');
+      document.getElementById('products-filter-input').value = q;
+      renderProductsGrid(true);
+    }
+
+    // =========================================================================
+    // 7. PRODUCTS & 5 CATEGORIES PAGE LOGIC
+    // =========================================================================
+    function renderCategoryTabs() {
+      const container = document.getElementById('category-tabs');
+      container.innerHTML = categoriesData.map(cat => {
+        const isActive = state.activeCategory === cat.id;
+        const label = state.lang === 'ar' ? cat.ar : cat.en;
+        const count = state.products.filter(p => p.category === cat.id).length;
+        return `
+          <button onclick="selectCategory('${cat.id}')"
+            class="px-4 py-2.5 rounded-2xl text-sm font-extrabold transition flex items-center gap-2 ${isActive ? 'bg-brand-600 text-white shadow-md' : 'bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 hover:bg-brand-50 dark:hover:bg-slate-700'}">
+            <i class="fa-solid ${cat.icon}"></i>
+            <span>${label}</span>
+            <span class="px-2 py-0.5 rounded-full text-xs ${isActive ? 'bg-white/20 text-white' : 'bg-slate-200 dark:bg-slate-700'}">${count}</span>
+          </button>
+        `;
+      }).join('');
+    }
+
+    function selectCategory(catId) {
+      state.activeCategory = catId;
+      document.getElementById('products-filter-input').value = '';
+      renderCategoryTabs();
+      renderProductsGrid();
+    }
+
+    function renderProductsGrid(searchAllCategories = false) {
+      const query = (document.getElementById('products-filter-input').value || '').trim().toLowerCase();
+      let filtered = state.products;
+
+      if (!query && !searchAllCategories) {
+        filtered = filtered.filter(p => p.category === state.activeCategory);
+      } else if (query) {
+        filtered = filtered.filter(p =>
+          p.titleAr.toLowerCase().includes(query) ||
+          p.titleEn.toLowerCase().includes(query) ||
+          p.descAr.toLowerCase().includes(query) ||
+          p.descEn.toLowerCase().includes(query)
+        );
+      }
+
+      const catObj = categoriesData.find(c => c.id === state.activeCategory);
+      const headingEl = document.getElementById('active-category-heading');
+      const countEl = document.getElementById('active-category-count');
+
+      if (query) {
+        headingEl.textContent = state.lang === 'ar' ? `نتائج البحث عن: "${query}"` : `Search results for: "${query}"`;
+      } else {
+        headingEl.textContent = state.lang === 'ar' ? catObj.ar : catObj.en;
+      }
+
+      countEl.textContent = state.lang === 'ar' ? `${filtered.length} منتج` : `${filtered.length} Items`;
+
+      const grid = document.getElementById('products-grid');
+      if (filtered.length === 0) {
+        grid.innerHTML = `<div class="col-span-full text-center py-12 text-slate-500 font-bold">${state.lang === 'ar' ? 'لا توجد منتجات مطابقة لبحثك.' : 'No matching products found.'}</div>`;
+        return;
+      }
+      grid.innerHTML = filtered.map(p => createProductCardHTML(p)).join('');
+    }
+
+    // =========================================================================
+    // 8. OFFERS PAGE ("BUY 2 GET 3 FREE") & CART LOGIC
+    // =========================================================================
+    function addToCart(productId) {
+      const existing = state.cart.find(item => item.id === productId);
+      if (existing) {
+        existing.qty += 1;
+      } else {
+        state.cart.push({ id: productId, qty: 1, note: '' });
+      }
+      saveState();
+      updateCartBadge();
+
+      const prod = state.products.find(p => p.id === productId);
+      const name = state.lang === 'ar' ? prod.titleAr : prod.titleEn;
+      showToast(state.lang === 'ar' ? `تمت إضافة "${name}" إلى السلة` : `Added "${name}" to cart`);
+
+      if (state.currentPage === 'offers') {
+        document.getElementById('offer-current-items').textContent = getTotalCartPieces();
+      }
+    }
+
+    function getTotalCartPieces() {
+      return state.cart.reduce((sum, item) => sum + item.qty, 0);
+    }
+
+    function updateCartBadge() {
+      document.getElementById('header-cart-count').textContent = getTotalCartPieces();
+    }
+
+    function calculateCartTotals() {
+      // Expand all individual unit prices to compute "Buy 2 Get 3 Free" (For every 5 items, cheapest 3 are free!)
+      let unitPrices = [];
+      let subtotal = 0;
+
+      state.cart.forEach(item => {
+        const prod = state.products.find(p => p.id === item.id);
+        if (prod) {
+          for (let i = 0; i < item.qty; i++) {
+            unitPrices.push(prod.price);
+            subtotal += prod.price;
+          }
+        }
+      });
+
+      unitPrices.sort((a, b) => a - b); // Ascending order so cheapest items are discounted first
+      const totalPieces = unitPrices.length;
+      const bundlesOfFive = Math.floor(totalPieces / 5);
+      const freeItemsCount = bundlesOfFive * 3;
+
+      let discount = 0;
+      for (let i = 0; i < freeItemsCount; i++) {
+        discount += unitPrices[i];
+      }
+
+      const total = Math.max(0, subtotal - discount);
+      return { totalPieces, subtotal, discount, total, freeItemsCount };
+    }
+
+    function renderOffersPage() {
+      document.getElementById('offer-current-items').textContent = getTotalCartPieces();
+      const grid = document.getElementById('offers-products-grid');
+      // Show 12 diverse items across all 5 categories for the Buy 2 Get 3 Free festival
+      const featuredForOffer = state.products.filter((_, idx) => idx % 4 === 0).slice(0, 12);
+      grid.innerHTML = featuredForOffer.map(p => createProductCardHTML(p)).join('');
+    }
+
+    function renderCartPage() {
+      const container = document.getElementById('cart-items-container');
+      if (state.cart.length === 0) {
+        container.innerHTML = `
+          <div class="bg-white dark:bg-navy-900 rounded-3xl p-12 text-center border border-slate-200 dark:border-slate-800 space-y-4">
+            <i class="fa-solid fa-basket-shopping text-5xl text-slate-300 dark:text-slate-700"></i>
+            <h3 class="text-xl font-extrabold">${state.lang === 'ar' ? 'سلة الطلبات فارغة حالياً' : 'Your shopping cart is empty'}</h3>
+            <button onclick="navigateTo('products')" class="px-6 py-3 rounded-xl bg-brand-600 text-white font-bold text-sm">
+              ${state.lang === 'ar' ? 'استكشف الكتب والمجلات' : 'Explore Books & Magazines'}
+            </button>
+          </div>
+        `;
+      } else {
+        container.innerHTML = state.cart.map(item => {
+          const prod = state.products.find(p => p.id === item.id);
+          if (!prod) return '';
+          const title = state.lang === 'ar' ? prod.titleAr : prod.titleEn;
+          const notePlaceholder = state.lang === 'ar' ? 'أضف ملاحظة (مثلاً: تغليف هدية، نسخة ورقية...)' : 'Add note (e.g., gift wrap, edition note...)';
+          return `
+            <div class="bg-white dark:bg-navy-900 rounded-3xl p-4 sm:p-5 border border-slate-200 dark:border-slate-800 shadow-sm flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
+              <div class="flex items-center gap-4 flex-1">
+                <div class="w-16 h-20 rounded-xl bg-gradient-to-br from-navy-800 to-brand-700 text-white flex items-center justify-center text-2xl shrink-0">
+                  <i class="fa-solid ${prod.icon}"></i>
+                </div>
+                <div class="space-y-1.5 flex-1">
+                  <h4 class="font-extrabold text-base">${title}</h4>
+                  <div class="text-sm font-black text-brand-600 dark:text-brand-400">$${prod.price.toFixed(2)}</div>
+                  <input type="text" value="${item.note || ''}" onchange="updateCartNote(${prod.id}, this.value)"
+                    placeholder="${notePlaceholder}"
+                    class="w-full max-w-md px-3 py-1.5 rounded-lg border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-xs" />
+                </div>
+              </div>
+
+              <div class="flex items-center gap-3 self-end sm:self-center">
+                <div class="flex items-center border border-slate-200 dark:border-slate-700 rounded-xl overflow-hidden">
+                  <button onclick="changeCartQty(${prod.id}, -1)" class="px-3 py-1.5 bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 font-bold">-</button>
+                  <span class="px-3.5 py-1.5 font-extrabold text-sm">${item.qty}</span>
+                  <button onclick="changeCartQty(${prod.id}, 1)" class="px-3 py-1.5 bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 font-bold">+</button>
+                </div>
+                <button onclick="removeFromCart(${prod.id})" class="w-9 h-9 rounded-xl bg-rose-50 dark:bg-rose-950/50 text-rose-600 hover:bg-rose-600 hover:text-white transition flex items-center justify-center" title="Delete">
+                  <i class="fa-solid fa-trash-can text-sm"></i>
+                </button>
+              </div>
+            </div>
+          `;
+        }).join('');
+      }
+
+      const totals = calculateCartTotals();
+      document.getElementById('summary-count').textContent = totals.totalPieces;
+      document.getElementById('summary-subtotal').textContent = `$${totals.subtotal.toFixed(2)}`;
+      document.getElementById('summary-discount').textContent = `-$${totals.discount.toFixed(2)}`;
+      document.getElementById('summary-total').textContent = `$${totals.total.toFixed(2)}`;
+
+      const hintBox = document.getElementById('offer-hint-box');
+      const remainder = totals.totalPieces % 5;
+      if (totals.freeItemsCount > 0) {
+        hintBox.innerHTML = state.lang === 'ar'
+          ? `🎉 مبروك! تم تفعيل عرض (اشتري 2 واحصل على 3 مجاناً) وحصلت على <strong>${totals.freeItemsCount}</strong> كتب مجانية!`
+          : `🎉 Congrats! Buy 2 Get 3 Free applied — you got <strong>${totals.freeItemsCount}</strong> FREE books!`;
+      } else {
+        const needed = 5 - remainder;
+        hintBox.innerHTML = state.lang === 'ar'
+          ? `💡 أضف <strong>${needed}</strong> قطع أخرى لتفعيل عرض (اشتري 2 واحصل على 3 مجاناً) تلقائياً!`
+          : `💡 Add <strong>${needed}</strong> more item(s) to unlock the Buy 2 Get 3 FREE offer automatically!`;
+      }
+    }
+
+    function changeCartQty(productId, delta) {
+      const idx = state.cart.findIndex(i => i.id === productId);
+      if (idx === -1) return;
+      state.cart[idx].qty += delta;
+      if (state.cart[idx].qty <= 0) state.cart.splice(idx, 1);
+      saveState();
+      updateCartBadge();
+      renderCartPage();
+    }
+
+    function updateCartNote(productId, note) {
+      const item = state.cart.find(i => i.id === productId);
+      if (item) {
+        item.note = note;
+        saveState();
+      }
+    }
+
+    function removeFromCart(productId) {
+      state.cart = state.cart.filter(i => i.id !== productId);
+      saveState();
+      updateCartBadge();
+      renderCartPage();
+    }
+
+    function proceedToCheckout() {
+      if (state.cart.length === 0) {
+        showToast(state.lang === 'ar' ? 'يرجى إضافة منتج واحد على الأقل للسلة أولاً' : 'Please add at least one item to your cart first', 'error');
+        return;
+      }
+      navigateTo('checkout');
+    }
+
+    // =========================================================================
+    // 9. CHECKOUT, MAP PIN PICKER & ELECTRONIC PAYMENT
+    // =========================================================================
+    function renderCheckoutPage() {
+      const totals = calculateCartTotals();
+      document.getElementById('checkout-total-amount').textContent = `$${totals.total.toFixed(2)}`;
+      if (state.currentUser) {
+        document.getElementById('chk-name').value = state.currentUser.name;
+        document.getElementById('chk-phone').value = state.currentUser.phone;
+      }
+    }
+
+    function placeMapPin(event) {
+      const mapEl = document.getElementById('interactive-map');
+      const rect = mapEl.getBoundingClientRect();
+      const xPct = Math.max(5, Math.min(95, ((event.clientX - rect.left) / rect.width) * 100));
+      const yPct = Math.max(10, Math.min(92, ((event.clientY - rect.top) / rect.height) * 100));
+
+      const marker = document.getElementById('map-pin-marker');
+      marker.style.left = `${xPct}%`;
+      marker.style.top = `${yPct}%`;
+
+      const lat = (31.30 + (100 - yPct) * 0.0025).toFixed(4);
+      const lng = (34.25 + xPct * 0.0025).toFixed(4);
+      state.pinCoords = `${lat}° N, ${lng}° E`;
+      document.getElementById('map-coords-display').textContent = state.pinCoords;
+    }
+
+    function togglePaymentFields(method) {
+      const cardBox = document.getElementById('card-details-box');
+      if (method === 'Visa / Mastercard') {
+        cardBox.classList.remove('hidden');
+      } else {
+        cardBox.classList.add('hidden');
+      }
+    }
+
+    function submitOrder(event) {
+      event.preventDefault();
+      if (state.cart.length === 0) {
+        showToast(state.lang === 'ar' ? 'السلة فارغة!' : 'Cart is empty!', 'error');
+        return;
+      }
+
+      const name = document.getElementById('chk-name').value.trim();
+      const phone = document.getElementById('chk-phone').value.trim();
+      const address = document.getElementById('chk-address').value.trim();
+      const paymentMethod = document.querySelector('input[name="payment_method"]:checked').value;
+
+      const totals = calculateCartTotals();
+      const orderItems = state.cart.map(c => {
+        const p = state.products.find(x => x.id === c.id);
+        return {
+          id: p.id,
+          titleAr: p.titleAr,
+          titleEn: p.titleEn,
+          price: p.price,
+          qty: c.qty,
+          note: c.note || ''
+        };
+      });
+
+      const newOrderId = `AQ-2026-${Math.floor(1003 + Math.random() * 8990)}`;
+      const today = new Date().toISOString().split('T')[0];
+
+      const newOrder = {
+        id: newOrderId,
+        customerName: name,
+        phone: phone,
+        address: address,
+        coords: state.pinCoords,
+        paymentMethod: paymentMethod,
+        status: 'preparing',
+        date: today,
+        items: orderItems,
+        subtotal: totals.subtotal,
+        discount: totals.discount,
+        total: totals.total
+      };
+
+      state.orders.unshift(newOrder);
+      state.selectedInvoiceId = newOrderId;
+      state.cart = [];
+      saveState();
+      updateCartBadge();
+
+      showToast(state.lang === 'ar' ? `تم تأكيد الطلب بنجاح! رقم الفاتورة: ${newOrderId}` : `Order confirmed! Invoice ID: ${newOrderId}`);
+      navigateTo('invoices');
+    }
+
+    // =========================================================================
+    // 10. ORDER TRACKING PAGE (في التحضير -> الطلب في الطريق -> وصل)
+    // =========================================================================
+    function renderTrackingPage() {
+      const pills = document.getElementById('tracking-sample-pills');
+      pills.innerHTML = state.orders.slice(0, 4).map(o => `
+        <button onclick="document.getElementById('tracking-input').value='${o.id}'; searchOrderTracking();"
+          class="px-2.5 py-1 rounded-lg bg-slate-100 dark:bg-slate-800 hover:bg-brand-100 font-mono font-bold text-brand-700 dark:text-brand-300 transition">
+          ${o.id}
+        </button>
+      `).join('');
+
+      const input = document.getElementById('tracking-input');
+      if (!input.value && state.orders.length > 0) {
+        input.value = state.orders[0].id;
+      }
+      searchOrderTracking();
+    }
+
+    function searchOrderTracking() {
+      const queryId = document.getElementById('tracking-input').value.trim().toUpperCase();
+      const box = document.getElementById('tracking-result-box');
+      const order = state.orders.find(o => o.id.toUpperCase() === queryId);
+
+      if (!order) {
+        box.innerHTML = `<div class="text-center py-6 text-rose-500 font-bold">${state.lang === 'ar' ? 'لم يتم العثور على طلب بهذا الرقم.' : 'No order found with this ID.'}</div>`;
+        return;
+      }
+
+      const stepIndex = order.status === 'preparing' ? 1 : order.status === 'on_the_way' ? 2 : 3;
+
+      const steps = [
+        { idx: 1, ar: 'في التحضير', en: 'In Preparation', icon: 'fa-box-open', descAr: 'جاري تجهيز وتغليف الكتب في المستودع', descEn: 'Books are being packed at AQ warehouse' },
+        { idx: 2, ar: 'الطلب في الطريق', en: 'On the Way', icon: 'fa-truck-fast', descAr: 'المندوب في طريقه إلى موقعك المحدد على الخريطة', descEn: 'Courier is heading to your pinned map location' },
+        { idx: 3, ar: 'وصل', en: 'Delivered', icon: 'fa-circle-check', descAr: 'تم تسليم الطلب بنجاح للمستلم', descEn: 'Order delivered successfully to recipient' }
+      ];
+
+      box.innerHTML = `
+        <div class="space-y-6">
+          <div class="flex flex-wrap items-center justify-between gap-2 p-4 rounded-2xl bg-slate-50 dark:bg-slate-800/70">
+            <div>
+              <span class="text-xs text-slate-500">${state.lang === 'ar' ? 'رقم الشحنة' : 'Tracking ID'}</span>
+              <div class="font-mono font-black text-lg text-brand-600">${order.id}</div>
+            </div>
+            <div>
+              <span class="text-xs text-slate-500">${state.lang === 'ar' ? 'المستلم' : 'Recipient'}</span>
+              <div class="font-bold text-sm">${order.customerName}</div>
+            </div>
+            <div>
+              <span class="text-xs text-slate-500">${state.lang === 'ar' ? 'إحداثيات الخريطة' : 'Map Pin'}</span>
+              <div class="font-mono text-xs">${order.coords}</div>
+            </div>
+          </div>
+
+          <!-- 3-Step Visual Progress Tracker -->
+          <div class="grid sm:grid-cols-3 gap-4">
+            ${steps.map(st => {
+              const active = stepIndex >= st.idx;
+              const current = stepIndex === st.idx;
+              return `
+                <div class="p-4 rounded-2xl border-2 transition ${active ? 'border-emerald-500 bg-emerald-50/60 dark:bg-emerald-950/30' : 'border-slate-200 dark:border-slate-800 opacity-50'}">
+                  <div class="flex items-center justify-between mb-2">
+                    <div class="w-10 h-10 rounded-xl ${active ? 'bg-emerald-600 text-white' : 'bg-slate-200 dark:bg-slate-700 text-slate-500'} flex items-center justify-center text-lg">
+                      <i class="fa-solid ${st.icon}"></i>
+                    </div>
+                    ${current ? `<span class="px-2 py-0.5 rounded-full bg-emerald-600 text-white text-[10px] font-bold animate-pulse">${state.lang === 'ar' ? 'الحالة الحالية' : 'Current'}</span>` : ''}
+                  </div>
+                  <h4 class="font-black text-base">${state.lang === 'ar' ? st.ar : st.en}</h4>
+                  <p class="text-xs text-slate-600 dark:text-slate-400 mt-1">${state.lang === 'ar' ? st.descAr : st.descEn}</p>
+                </div>
+              `;
+            }).join('')}
+          </div>
+        </div>
+      `;
+    }
+
+    // =========================================================================
+    // 11. INVOICES & PDF EXPORT PAGE (html2pdf.js)
+    // =========================================================================
+    function renderInvoicesPage() {
+      if (!state.selectedInvoiceId && state.orders.length > 0) {
+        state.selectedInvoiceId = state.orders[0].id;
+      }
+
+      const sidebar = document.getElementById('invoices-list-sidebar');
+      sidebar.innerHTML = state.orders.map(o => {
+        const active = o.id === state.selectedInvoiceId;
+        return `
+          <button onclick="selectInvoice('${o.id}')"
+            class="w-full p-4 rounded-2xl border text-start transition flex items-center justify-between ${active ? 'border-brand-600 bg-brand-50 dark:bg-brand-950/40 shadow-md' : 'border-slate-200 dark:border-slate-800 bg-white dark:bg-navy-900 hover:border-brand-400'}">
+            <div>
+              <div class="font-mono font-black text-sm text-brand-600 dark:text-brand-400">${o.id}</div>
+              <div class="font-bold text-sm mt-0.5">${o.customerName}</div>
+              <div class="text-xs text-slate-500">${o.date}</div>
+            </div>
+            <div class="text-end">
+              <div class="font-black text-base">$${o.total.toFixed(2)}</div>
+              <span class="text-[10px] px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-700 font-bold">PDF</span>
+            </div>
+          </button>
+        `;
+      }).join('');
+
+      const inv = state.orders.find(o => o.id === state.selectedInvoiceId) || state.orders[0];
+      const docEl = document.getElementById('invoice-pdf-document');
+
+      if (!inv) {
+        docEl.innerHTML = `<p class="text-center py-8 text-slate-500">No invoices available.</p>`;
+        return;
+      }
+
+      docEl.innerHTML = `
+        <div class="flex flex-wrap items-center justify-between gap-4 border-b-2 border-slate-200 pb-6">
+          <div class="flex items-center gap-3">
+            <div class="w-14 h-14 rounded-2xl bg-navy-900 p-2 flex items-center justify-center">
+              <svg viewBox="0 0 100 100" class="w-full h-full" fill="none">
+                <path d="M50 18C32.3 18 18 32.3 18 50C18 67.7 32.3 82 50 82C67.7 82 82 67.7 82 50C82 32.3 67.7 18 50 18ZM50 72C37.8 72 28 62.2 28 50C28 37.8 37.8 28 50 28C62.2 28 72 37.8 72 50C72 62.2 62.2 72 50 72Z" fill="#e29e5c" />
+                <path d="M47 14L25 78H36.5L50 36L63.5 78H75L53 14H47Z" fill="#ffffff" />
+                <path d="M58 67C65 73 74 82 85 84C81 77 73 69 66 63L58 67Z" fill="#ffffff" />
+              </svg>
+            </div>
+            <div>
+              <h3 class="text-xl font-black text-navy-900">عمار قديح لحجز وشراء الكتب والمجلات</h3>
+              <p class="text-xs text-slate-500">Ammar Qudaih Bookstore | WhatsApp: 0598145854</p>
+              <p class="text-xs text-slate-500">Email: aqudih2@students.iugaza.edu.ps</p>
+            </div>
+          </div>
+          <div class="text-end">
+            <span class="px-3 py-1 rounded-full bg-emerald-100 text-emerald-800 text-xs font-extrabold">فاتورة ضريبية معتمدة / OFFICIAL INVOICE</span>
+            <div class="font-mono font-black text-lg mt-2">${inv.id}</div>
+            <div class="text-xs text-slate-500">${inv.date}</div>
+          </div>
+        </div>
+
+        <div class="grid sm:grid-cols-2 gap-4 bg-slate-50 p-4 rounded-xl text-sm">
+          <div>
+            <div class="text-xs text-slate-500 font-bold">${state.lang === 'ar' ? 'بيانات المشتري:' : 'Billed To:'}</div>
+            <div class="font-extrabold text-base mt-0.5">${inv.customerName}</div>
+            <div>${inv.phone}</div>
+            <div>${inv.address}</div>
+          </div>
+          <div class="sm:text-end">
+            <div class="text-xs text-slate-500 font-bold">${state.lang === 'ar' ? 'تفاصيل الدفع والتوصيل:' : 'Payment & Delivery:'}</div>
+            <div class="font-bold mt-0.5">${inv.paymentMethod}</div>
+            <div class="font-mono text-xs text-slate-600">${inv.coords}</div>
+          </div>
+        </div>
+
+        <table class="w-full text-sm border-collapse">
+          <thead>
+            <tr class="bg-navy-900 text-white">
+              <th class="py-2.5 px-3 text-start">#</th>
+              <th class="py-2.5 px-3 text-start">${state.lang === 'ar' ? 'الكتاب / المجلة' : 'Item'}</th>
+              <th class="py-2.5 px-3 text-start">${state.lang === 'ar' ? 'ملاحظات' : 'Notes'}</th>
+              <th class="py-2.5 px-3 text-center">${state.lang === 'ar' ? 'الكمية' : 'Qty'}</th>
+              <th class="py-2.5 px-3 text-end">${state.lang === 'ar' ? 'السعر' : 'Price'}</th>
+            </tr>
+          </thead>
+          <tbody class="divide-y divide-slate-200">
+            ${inv.items.map((it, idx) => `
+              <tr>
+                <td class="py-2.5 px-3">${idx + 1}</td>
+                <td class="py-2.5 px-3 font-bold">${state.lang === 'ar' ? it.titleAr : it.titleEn}</td>
+                <td class="py-2.5 px-3 text-xs text-slate-500">${it.note || '-'}</td>
+                <td class="py-2.5 px-3 text-center font-bold">${it.qty}</td>
+                <td class="py-2.5 px-3 text-end font-bold">$${(it.price * it.qty).toFixed(2)}</td>
+              </tr>
+            `).join('')}
+          </tbody>
+        </table>
+
+        <div class="border-t-2 border-slate-200 pt-4 flex flex-col items-end space-y-1.5 text-sm">
+          <div>${state.lang === 'ar' ? 'المجموع الفرعي:' : 'Subtotal:'} <strong>$${inv.subtotal.toFixed(2)}</strong></div>
+          <div class="text-emerald-700">${state.lang === 'ar' ? 'خصم عرض 2+3 مجاناً:' : 'Offer Discount:'} <strong>-$${inv.discount.toFixed(2)}</strong></div>
+          <div class="text-xl font-black text-brand-700 pt-1">${state.lang === 'ar' ? 'الإجمالي المدفوع:' : 'Grand Total:'} $${inv.total.toFixed(2)}</div>
+        </div>
+
+        <div class="pt-4 border-t border-dashed border-slate-300 flex items-center justify-between text-xs text-slate-500">
+          <span>توقيع وختم متجر عمار قديح للكتب والمجلات (AQ)</span>
+          <span>شكراً لثقتكم بنا!</span>
+        </div>
+      `;
+    }
+
+    function selectInvoice(id) {
+      state.selectedInvoiceId = id;
+      renderInvoicesPage();
+    }
+
+    function exportInvoiceToPDF() {
+      const element = document.getElementById('invoice-pdf-document');
+      const invId = state.selectedInvoiceId || 'AQ-Invoice';
+      showToast(state.lang === 'ar' ? 'جاري تجهيز وتحميل ملف الفاتورة PDF...' : 'Generating and downloading PDF invoice...');
+
+      if (typeof html2pdf !== 'undefined') {
+        const opt = {
+          margin: 0.4,
+          filename: `${invId}-Ammar-Qudaih-Bookstore.pdf`,
+          image: { type: 'jpeg', quality: 0.98 },
+          html2canvas: { scale: 2 },
+          jsPDF: { unit: 'in', format: 'a4', orientation: 'portrait' }
+        };
+        html2pdf().set(opt).from(element).save();
+      } else {
+        window.print();
+      }
+    }
+
+    // =========================================================================
+    // 12. SEPARATED USER ACCOUNT PORTAL (VISITORS / BUYERS)
+    // =========================================================================
+    function registerUserAccount(event) {
+      event.preventDefault();
+      const name = document.getElementById('reg-name').value.trim();
+      const email = document.getElementById('reg-email').value.trim();
+      const phone = document.getElementById('reg-phone').value.trim();
+      const pass = document.getElementById('reg-pass').value;
+
+      if (state.users.some(u => u.email.toLowerCase() === email.toLowerCase())) {
+        showToast(state.lang === 'ar' ? 'هذا البريد الإلكتروني مسجل مسبقاً' : 'Email already registered', 'error');
+        return;
+      }
+
+      const newUser = {
+        id: Date.now(),
+        name,
+        email,
+        phone,
+        pass,
+        joined: new Date().toISOString().split('T')[0]
+      };
+
+      state.users.unshift(newUser);
+      state.currentUser = newUser;
+      saveState();
+      updateUserNavLabel();
+      renderUserPortal();
+      showToast(state.lang === 'ar' ? `أهلاً بك يا ${name}! تم إنشاء حسابك بنجاح.` : `Welcome ${name}! Account created.`);
+    }
+
+    function loginUserAccount(event) {
+      event.preventDefault();
+      const email = document.getElementById('login-user-email').value.trim();
+      const found = state.users.find(u => u.email.toLowerCase() === email.toLowerCase());
+
+      if (!found) {
+        showToast(state.lang === 'ar' ? 'الحساب غير موجود، يرجى تسجيل حساب جديد أولاً' : 'Account not found, please register first', 'error');
+        return;
+      }
+
+      state.currentUser = found;
+      saveState();
+      updateUserNavLabel();
+      renderUserPortal();
+      showToast(state.lang === 'ar' ? `مرحباً بعودتك، ${found.name}` : `Welcome back, ${found.name}`);
+    }
+
+    function logoutUserAccount() {
+      state.currentUser = null;
+      saveState();
+      updateUserNavLabel();
+      renderUserPortal();
+      showToast(state.lang === 'ar' ? 'تم تسجيل الخروج من حساب المستخدم' : 'Signed out of user account');
+    }
+
+    function updateUserNavLabel() {
+      const label = document.getElementById('nav-user-label');
+      if (state.currentUser) {
+        label.textContent = state.currentUser.name.split(' ')[0];
+      } else {
+        label.textContent = i18n[state.lang].nav_user;
+      }
+    }
+
+    function renderUserPortal() {
+      const authView = document.getElementById('user-auth-view');
+      const profileView = document.getElementById('user-profile-view');
+
+      if (state.currentUser) {
+        authView.classList.add('hidden');
+        profileView.classList.remove('hidden');
+        document.getElementById('user-avatar-initial').textContent = state.currentUser.name.charAt(0).toUpperCase();
+        document.getElementById('profile-user-name').textContent = state.currentUser.name;
+        document.getElementById('profile-user-meta').textContent = `${state.currentUser.email} • ${state.currentUser.phone}`;
+      } else {
+        authView.classList.remove('hidden');
+        profileView.classList.add('hidden');
+      }
+    }
+
+    // =========================================================================
+    // 13. PROTECTED ADMIN PORTAL (STRICT AUTHENTICATION & USER/ORDER MANAGEMENT)
+    // =========================================================================
+    const ADMIN_USER_HASH = "8c6976e5b5410415bde908bd4dee15dfb167a9c873fc4bb8a81f6f2ab448a918";
+    const ADMIN_PASS_HASH = "3274415f552d5c45f6f7b0d17415730c849f8a665f5a5719b7f5a30117c7a08d";
+
+    async function sha256Hex(str) {
+      const buf = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(str));
+      return Array.from(new Uint8Array(buf)).map(b => b.toString(16).padStart(2, "0")).join("");
+    }
+
+    async function loginAdmin(event) {
+      event.preventDefault();
+      const u = document.getElementById('admin-user-input').value.trim();
+      const p = document.getElementById('admin-pass-input').value.trim();
+
+      const [uHash, pHash] = await Promise.all([sha256Hex(u), sha256Hex(p)]);
+
+      if (uHash === ADMIN_USER_HASH && pHash === ADMIN_PASS_HASH) {
+        state.isAdminAuthenticated = true;
+        sessionStorage.setItem('aq_admin_auth', 'true');
+        document.getElementById('admin-user-input').value = '';
+        document.getElementById('admin-pass-input').value = '';
+        renderAdminPortal();
+        showToast(state.lang === 'ar' ? 'تم فتح لوحة الإدارة بنجاح' : 'Admin Dashboard unlocked');
+      } else {
+        showToast(state.lang === 'ar' ? 'بيانات دخول الإدارة غير صحيحة! الوصول مرفوض.' : 'Invalid Admin credentials! Access denied.', 'error');
+      }
+    }
+
+    function logoutAdmin() {
+      state.isAdminAuthenticated = false;
+      sessionStorage.removeItem('aq_admin_auth');
+      renderAdminPortal();
+      showToast(state.lang === 'ar' ? 'تم قفل لوحة الإدارة' : 'Admin panel locked');
+    }
+
+    function renderAdminPortal() {
+      const lockBox = document.getElementById('admin-login-box');
+      const panel = document.getElementById('admin-dashboard-panel');
+
+      if (!state.isAdminAuthenticated) {
+        lockBox.classList.remove('hidden');
+        panel.classList.add('hidden');
+        return;
+      }
+
+      lockBox.classList.add('hidden');
+      panel.classList.remove('hidden');
+
+      // Update KPIs
+      document.getElementById('kpi-users-count').textContent = state.users.length;
+      document.getElementById('kpi-products-count').textContent = state.products.length;
+      document.getElementById('kpi-orders-count').textContent = state.orders.length;
+      const rev = state.orders.reduce((s, o) => s + o.total, 0);
+      document.getElementById('kpi-revenue-total').textContent = `$${rev.toFixed(2)}`;
+
+      // Render Users Table (Admin can add/delete any visitor/buyer)
+      const usersTbody = document.getElementById('admin-users-tbody');
+      usersTbody.innerHTML = state.users.map(u => `
+        <tr>
+          <td class="py-3 px-3 font-bold">${u.name}</td>
+          <td class="py-3 px-3 font-mono text-xs">${u.email}</td>
+          <td class="py-3 px-3 font-mono text-xs">${u.phone}</td>
+          <td class="py-3 px-3 text-xs text-slate-500">${u.joined}</td>
+          <td class="py-3 px-3 text-end">
+            <button onclick="adminDeleteUser(${u.id})" class="px-3 py-1.5 rounded-lg bg-rose-100 dark:bg-rose-950/60 text-rose-700 dark:text-rose-400 hover:bg-rose-600 hover:text-white text-xs font-bold transition">
+              <i class="fa-solid fa-trash-can mx-1"></i> ${state.lang === 'ar' ? 'حذف' : 'Delete'}
+            </button>
+          </td>
+        </tr>
+      `).join('');
+
+      // Render Orders Table (Admin can update tracking status)
+      const ordersTbody = document.getElementById('admin-orders-tbody');
+      ordersTbody.innerHTML = state.orders.map(o => `
+        <tr>
+          <td class="py-3 px-3 font-mono font-bold text-brand-600">${o.id}</td>
+          <td class="py-3 px-3 font-bold">${o.customerName}</td>
+          <td class="py-3 px-3 font-black">$${o.total.toFixed(2)}</td>
+          <td class="py-3 px-3">
+            <select onchange="adminUpdateOrderStatus('${o.id}', this.value)" class="px-3 py-1.5 rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-xs font-bold">
+              <option value="preparing" ${o.status === 'preparing' ? 'selected' : ''}>${state.lang === 'ar' ? 'في التحضير' : 'In Preparation'}</option>
+              <option value="on_the_way" ${o.status === 'on_the_way' ? 'selected' : ''}>${state.lang === 'ar' ? 'الطلب في الطريق' : 'On the Way'}</option>
+              <option value="delivered" ${o.status === 'delivered' ? 'selected' : ''}>${state.lang === 'ar' ? 'وصل' : 'Delivered'}</option>
+            </select>
+          </td>
+        </tr>
+      `).join('');
+    }
+
+    function adminAddUser(event) {
+      event.preventDefault();
+      if (!state.isAdminAuthenticated) return;
+
+      const name = document.getElementById('adm-new-user-name').value.trim();
+      const email = document.getElementById('adm-new-user-email').value.trim();
+      const phone = document.getElementById('adm-new-user-phone').value.trim();
+
+      state.users.unshift({
+        id: Date.now(),
+        name,
+        email,
+        phone,
+        joined: new Date().toISOString().split('T')[0]
+      });
+
+      event.target.reset();
+      saveState();
+      renderAdminPortal();
+      showToast(state.lang === 'ar' ? 'تمت إضافة الزائر/المشتري بنجاح' : 'Visitor/Buyer added successfully');
+    }
+
+    function adminDeleteUser(userId) {
+      if (!state.isAdminAuthenticated) return;
+      state.users = state.users.filter(u => u.id !== userId);
+      if (state.currentUser && state.currentUser.id === userId) {
+        state.currentUser = null;
+        updateUserNavLabel();
+      }
+      saveState();
+      renderAdminPortal();
+      showToast(state.lang === 'ar' ? 'تم حذف حساب المستخدم من النظام' : 'User removed from system');
+    }
+
+    function adminUpdateOrderStatus(orderId, newStatus) {
+      if (!state.isAdminAuthenticated) return;
+      const order = state.orders.find(o => o.id === orderId);
+      if (order) {
+        order.status = newStatus;
+        saveState();
+        showToast(state.lang === 'ar' ? `تم تحديث حالة الطلب ${orderId}` : `Order ${orderId} status updated`);
+      }
+    }
+
+    function adminAddProduct(event) {
+      event.preventDefault();
+      if (!state.isAdminAuthenticated) return;
+
+      const category = document.getElementById('adm-prod-cat').value;
+      const titleAr = document.getElementById('adm-prod-title-ar').value.trim();
+      const titleEn = document.getElementById('adm-prod-title-en').value.trim();
+      const price = parseFloat(document.getElementById('adm-prod-price').value);
+
+      const newProd = {
+        id: state.products.length + 1,
+        category,
+        titleAr,
+        titleEn,
+        descAr: 'إصدار حصري مضاف حديثاً من إدارة متجر عمار قديح.',
+        descEn: 'Exclusive newly added edition by Ammar Qudaih Bookstore.',
+        price,
+        icon: 'fa-book-bookmark',
+        popular: true
+      };
+
+      state.products.unshift(newProd);
+      event.target.reset();
+      saveState();
+      renderAdminPortal();
+      showToast(state.lang === 'ar' ? 'تمت إضافة المنتج الجديد للمتجر' : 'New product added to store');
+    }
+
+    // =========================================================================
+    // 14. INITIALIZATION ON PAGE LOAD
+    // =========================================================================
+    window.addEventListener('DOMContentLoaded', () => {
+      applyLanguageAndTheme();
+      navigateTo('home');
+    });
+  </script>
+</body>
+</html>
